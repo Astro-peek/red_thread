@@ -200,11 +200,32 @@ public partial class Lobby : Node2D
                     _arnav.PlayCurrentIdle();
                     SetCloseupCamera(true, true);
                     break;
+                case "seat_lobby_1_west_top":
+                case "seat_lobby_1_west_bot":
+                case "seat_lobby_1_east_top":
+                case "seat_lobby_1_east_bot":
+                case "seat_lobby_2_west_top":
+                case "seat_lobby_2_west_bot":
+                case "seat_lobby_2_east_top":
+                case "seat_lobby_2_east_bot":
+                    await DemoSit(_demoPose);
+                    break;
             }
         }
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         _demoPoseReady = true;
+    }
+
+    private async Task DemoSit(string seatId)
+    {
+        OfficeInteractable s = GetInteractable(seatId);
+        if (s == null || _arnav == null)
+            return;
+        _arnav.GlobalPosition = s.GetEntryPosition();
+        await _arnav.SitInSeat(s);
+        _arnav.PlaySeatedLoop();
+        SetCloseupCamera(true, true);
     }
 
     public override async void _Process(double delta)
@@ -333,7 +354,12 @@ public partial class Lobby : Node2D
         if (_promptPill == null || _promptLabel == null || _arnav == null)
             return;
         string txt = "";
-        if (!_leaving && !_arnav.IsBusyTransition())
+        if (_arnav.IsSeated() && _arnav.ActiveSeat != null)
+        {
+            string stanceHint = _arnav.SeatedReading ? "Hands Free" : "Hold Dossier";
+            txt = $"Press E to Stand   •   [Q] {stanceHint}";
+        }
+        else if (!_leaving && !_arnav.IsBusyTransition())
         {
             OfficeInteractable target = _hoveredInteractable ?? _arnav.NearestTarget;
             if (target != null)
@@ -367,6 +393,8 @@ public partial class Lobby : Node2D
     {
         if (ia.object_id == "door_corridor")
             return "Enter Main Corridor";
+        if (ia.interaction_kind == OfficeInteractable.InteractionKind.Seat)
+            return "Sit";
         return !string.IsNullOrEmpty(ia.prompt_verb) ? ia.prompt_verb : "Check " + ia.display_name;
     }
 
@@ -398,6 +426,10 @@ public partial class Lobby : Node2D
                 SetDoorOpen(true, true);
             else
                 _ = EnterCorridorSequence();
+        }
+        else if (ia.interaction_kind == OfficeInteractable.InteractionKind.Seat)
+        {
+            result["seated"] = true;
         }
         EmitSignal(SignalName.InteractionPerformed, ia.object_id, result);
         return result;

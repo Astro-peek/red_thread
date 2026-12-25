@@ -119,6 +119,7 @@ public partial class ObservationRoom : Node2D
             }
         }
 
+        DoorLocked = GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.GetRoomFlag("door_r302_locked", DoorLocked) ?? DoorLocked;
         UpdateKeypadVisual();
         SnapCamera();
         ParseCliArgs();
@@ -363,6 +364,7 @@ public partial class ObservationRoom : Node2D
                 if (DoorOpen && !DoorLocked)
                     SetDoorOpen(false);
                 DoorLocked = !DoorLocked;
+                GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.SetRoomFlag("door_r302_locked", DoorLocked);
                 UpdateKeypadVisual();
                 result["door_locked"] = DoorLocked;
                 break;

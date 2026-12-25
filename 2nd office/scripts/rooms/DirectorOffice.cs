@@ -107,6 +107,7 @@ public partial class DirectorOffice : Node2D
         if (_arnav != null)
             _arnav.ActionTriggered += OnArnavActionTriggered;
 
+        var wsState = GetNodeOrNull<WorkstationState>("/root/WorkstationState");
         Node interactables = GetNodeOrNull("Interactables");
         if (interactables != null)
         {
@@ -120,20 +121,31 @@ public partial class DirectorOffice : Node2D
                     if (ia.interaction_kind == OfficeInteractable.InteractionKind.Lamp)
                     {
                         var lnode = ia.GetNodeOrNull<PointLight2D>(ia.target_light_path);
+                        bool defaultOn = lnode != null ? lnode.Enabled : true;
+                        float baseE = lnode != null ? lnode.Energy : 0.22f;
+                        _lampBaseEnergies[ia.object_id] = baseE;
+                        bool savedOn = wsState != null
+                            ? wsState.GetRoomFlag("dir_lamp_" + ia.object_id, defaultOn)
+                            : defaultOn;
+                        _lampStates[ia.object_id] = savedOn;
                         if (lnode != null)
                         {
-                            _lampStates[ia.object_id] = lnode.Enabled;
-                            _lampBaseEnergies[ia.object_id] = lnode.Energy;
+                            lnode.Enabled = savedOn;
+                            lnode.Energy = savedOn ? baseE : 0.0f;
                         }
-                        else
+                        if (!ia.target_sprite_path.IsEmpty)
                         {
-                            _lampStates[ia.object_id] = true;
-                            _lampBaseEnergies[ia.object_id] = 0.22f;
+                            var snode = ia.GetNodeOrNull<CanvasItem>(ia.target_sprite_path);
+                            if (snode != null)
+                                snode.Modulate = savedOn ? ON_LAMP_MODULATE : OFF_LAMP_MODULATE;
                         }
                     }
                 }
             }
         }
+
+        if (wsState != null)
+            DoorLocked = wsState.GetRoomFlag("door_r104_locked", DoorLocked);
 
         UpdateKeypadVisual();
         ParseCliArgs();
@@ -556,6 +568,7 @@ public partial class DirectorOffice : Node2D
                     SetDoorOpen(false);
                 }
                 DoorLocked = !DoorLocked;
+                GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.SetRoomFlag("door_r104_locked", DoorLocked);
                 UpdateKeypadVisual();
                 result["door_locked"] = DoorLocked;
                 result["door_open"] = DoorOpen;
@@ -586,6 +599,7 @@ public partial class DirectorOffice : Node2D
                 bool curOn = !_lampStates.TryGetValue(ia.object_id, out bool st) || st;
                 bool newEnabled = !curOn;
                 _lampStates[ia.object_id] = newEnabled;
+                GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.SetRoomFlag("dir_lamp_" + ia.object_id, newEnabled);
                 float baseE = _lampBaseEnergies.TryGetValue(ia.object_id, out float be) ? be : 0.22f;
                 if (lnode != null)
                 {

@@ -100,6 +100,8 @@ public partial class Corridor : Node2D
 		_doorR301Anim?.Play("closed");
 		_doorR302Anim?.Play("closed");
 		_doorLobbyAnim?.Play("closed");
+		GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR102Hinge2/DoorR102Anim")?.Play("closed");
+		GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR103Hinge/DoorR103Anim")?.Play("closed");
 
 		if (_r104SpillLight != null) { _r104SpillLight.Enabled = false; _r104SpillLight.Energy = 0.0f; }
 		if (_r301SpillLight != null) { _r301SpillLight.Enabled = false; _r301SpillLight.Energy = 0.0f; }
@@ -110,7 +112,6 @@ public partial class Corridor : Node2D
 			_arnav.ActionTriggered += OnArnavActionTriggered;
 			RoomTransition rt = GetNodeOrNull<RoomTransition>("/root/RoomTransition");
 			string incomingSpawn = rt != null ? rt.ConsumeSpawnId() : "";
-			GD.Print("Incoming Spawn ID: [" + incomingSpawn + "]");
 			if (incomingSpawn == "from_interrogation" && _spawnFromInterrogation != null)
 			{
 				_arnav.GlobalPosition = _spawnFromInterrogation.GlobalPosition;
@@ -154,7 +155,6 @@ public partial class Corridor : Node2D
 			if (rt != null)
 				_arnav.HoldingDossier = rt.ConsumeCarriedDossier(_arnav.HoldingDossier);
 			_arnav.PlayCurrentIdle();
-			GD.Print("Player Position: " + _arnav.GlobalPosition);
 		}
 
 		Node interactables = GetNodeOrNull("Interactables");
@@ -171,6 +171,7 @@ public partial class Corridor : Node2D
 			}
 		}
 
+		DoorR104Locked = GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.GetRoomFlag("door_r104_locked", DoorR104Locked) ?? DoorR104Locked;
 		UpdateKeypadVisual();
 		SnapCameraToPlayer();
 		ParseCliArgs();
@@ -472,6 +473,7 @@ public partial class Corridor : Node2D
 				if (DoorR104Open && !DoorR104Locked)
 					SetR104DoorOpen(false);
 				DoorR104Locked = !DoorR104Locked;
+				GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.SetRoomFlag("door_r104_locked", DoorR104Locked);
 				UpdateKeypadVisual();
 				result["door_r104_locked"] = DoorR104Locked;
 				result["door_r104_open"] = DoorR104Open;
@@ -525,22 +527,28 @@ public partial class Corridor : Node2D
 			result["locked_wing"] = true;
 			break;
 			case "door_forensics_r102":
-			result["entering_forensics"] = true;
-			 _ = EnterNorthRoom(
-				 "WallFixtures/DoorR102Hinge2/DoorR102Anim",
-				 693,
-                  "res://scenes/forensics_lab.tscn"
-				);
+				result["entering_forensics"] = true;
+				if (DisplayServer.GetName() == "headless")
+					GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR102Hinge2/DoorR102Anim")?.Play("open");
+				else
+					_ = EnterNorthRoom(
+						"WallFixtures/DoorR102Hinge2/DoorR102Anim",
+						693,
+						"res://scenes/forensics_lab.tscn"
+					);
 				break;
-				
+
 			case "door_detectives_r103":
-				 result["entering_detectives"] = true;
-				 _ = EnterNorthRoom(
-					 "WallFixtures/DoorR103Hinge/DoorR103Anim",
-					  1306,
-                    "res://scenes/detective_department.tscn"
-				   );
-				   break;
+				result["entering_detectives"] = true;
+				if (DisplayServer.GetName() == "headless")
+					GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR103Hinge/DoorR103Anim")?.Play("open");
+				else
+					_ = EnterNorthRoom(
+						"WallFixtures/DoorR103Hinge/DoorR103Anim",
+						1306,
+						"res://scenes/detective_department.tscn"
+					);
+				break;
 
 			case "door_briefing_r201":
 				PlaySubtlePulse();

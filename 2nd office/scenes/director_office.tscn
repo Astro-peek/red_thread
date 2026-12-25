@@ -860,45 +860,6 @@ anim_style = "touch"
 [node name="Shape" type="CollisionShape2D" parent="Interactables/IA_Keypad" unique_id=1740037782]
 shape = SubResource("Rect_IA_Keypad")
 
-[node name="IA_SeatBossChair" type="Area2D" parent="Interactables" unique_id=905067445]
-position = Vector2(681.5, 204)
-collision_layer = 8
-collision_mask = 2
-script = ExtResource("script_interactable")
-object_id = "seat_boss_chair"
-display_name = "Executive Chair"
-interaction_kind = 4
-prompt_verb = "Sit at Desk"
-approach_point = Vector2(736, 232)
-entry_point = Vector2(736, 232)
-exit_point = Vector2(736, 232)
-seat_anchor = Vector2(682, 276)
-use_desk_work_pose = true
-foreground_overlay_path = NodePath("../../Furniture/DeskDirector")
-
-[node name="Shape" type="CollisionShape2D" parent="Interactables/IA_SeatBossChair" unique_id=1838078585]
-shape = SubResource("Rect_IA_SeatBossChair")
-
-[node name="IA_SeatReadingArmchair" type="Area2D" parent="Interactables" unique_id=1763271865]
-position = Vector2(266, 343)
-collision_layer = 8
-collision_mask = 2
-script = ExtResource("script_interactable")
-object_id = "seat_reading_armchair"
-display_name = "Reading Armchair"
-interaction_kind = 4
-prompt_verb = "Sit & Read"
-approach_point = Vector2(324, 384)
-entry_point = Vector2(324, 384)
-exit_point = Vector2(324, 384)
-seat_anchor = Vector2(262, 392)
-seat_orientation = "right"
-seat_default_reading = true
-foreground_overlay_path = NodePath("../../Furniture/ArmchairReadingFrontArm")
-
-[node name="Shape" type="CollisionShape2D" parent="Interactables/IA_SeatReadingArmchair" unique_id=89414344]
-shape = SubResource("Rect_IA_SeatReadingArmchair")
-
 [node name="IA_SeatGuestLeft" type="Area2D" parent="Interactables" unique_id=369379753]
 position = Vector2(614, 396)
 collision_layer = 8
@@ -949,7 +910,7 @@ prompt_verb = "Sit"
 approach_point = Vector2(508, 514)
 entry_point = Vector2(508, 514)
 exit_point = Vector2(508, 514)
-seat_anchor = Vector2(451, 524)
+seat_anchor = Vector2(464, 532)
 seat_orientation = "right"
 foreground_overlay_path = NodePath("../../Furniture/ArmchairLoungeTopFrontArm")
 
@@ -968,7 +929,7 @@ prompt_verb = "Sit"
 approach_point = Vector2(508, 608)
 entry_point = Vector2(508, 608)
 exit_point = Vector2(508, 608)
-seat_anchor = Vector2(452, 617)
+seat_anchor = Vector2(465, 625)
 seat_orientation = "right"
 seat_default_reading = true
 foreground_overlay_path = NodePath("../../Furniture/ArmchairLoungeBottomFrontArm")
@@ -988,7 +949,7 @@ prompt_verb = "Sit on Sofa"
 approach_point = Vector2(700, 524)
 entry_point = Vector2(700, 524)
 exit_point = Vector2(700, 524)
-seat_anchor = Vector2(763, 532)
+seat_anchor = Vector2(746, 526)
 seat_orientation = "left"
 foreground_overlay_path = NodePath("../../Furniture/SofaSideFrontArm")
 
@@ -1007,7 +968,7 @@ prompt_verb = "Sit on Sofa"
 approach_point = Vector2(700, 568)
 entry_point = Vector2(700, 568)
 exit_point = Vector2(700, 568)
-seat_anchor = Vector2(763, 574)
+seat_anchor = Vector2(746, 568)
 seat_orientation = "left"
 seat_default_reading = true
 foreground_overlay_path = NodePath("../../Furniture/SofaSideFrontArm")
@@ -1027,7 +988,7 @@ prompt_verb = "Sit on Sofa"
 approach_point = Vector2(700, 610)
 entry_point = Vector2(700, 610)
 exit_point = Vector2(700, 610)
-seat_anchor = Vector2(763, 604)
+seat_anchor = Vector2(746, 610)
 seat_orientation = "left"
 foreground_overlay_path = NodePath("../../Furniture/SofaSideFrontArm")
 
@@ -1647,7 +1608,7 @@ theme_override_constants/margin_bottom = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.9, 0.76, 1)
 theme_override_font_sizes/font_size = 12
-text = "[E] Sit"
+text = ""
 horizontal_alignment = 1
 
 [node name="Corridor" parent="." unique_id=1610258310 instance=ExtResource("55_hdcpd")]

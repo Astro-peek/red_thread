@@ -287,7 +287,7 @@ position = Vector2(1692, 430)
 [node name="DoorR302Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR302Hinge" unique_id=113979338]
 position = Vector2(-14, -28)
 sprite_frames = ExtResource("frames_south_door")
-animation = &"opening"
+animation = &"closed"
 centered = false
 
 [node name="FireExtinguisher" type="Sprite2D" parent="WallFixtures" unique_id=1465712744]
