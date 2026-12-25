@@ -1,0 +1,251 @@
+[gd_scene format=3 uid="uid://c01xs4h4kj37q"]
+
+[ext_resource type="Texture2D" uid="uid://grxy6hchbtwu" path="res://assets/rooms/detectives/background.png" id="1_7opmh"]
+[ext_resource type="Script" uid="uid://jbohcgbt1bg0" path="res://scripts/rooms/DetectiveDepartment.cs" id="1_igepg"]
+[ext_resource type="Texture2D" uid="uid://bl7l87ph3x7rr" path="res://assets/rooms/detectives/sprites/board_case.png" id="2_cm03b"]
+[ext_resource type="Texture2D" uid="uid://c7s214xmlyybh" path="res://assets/rooms/detectives/sprites/bookcase_plant.png" id="3_2oolj"]
+[ext_resource type="Texture2D" uid="uid://bnlwjjxmkx4in" path="res://assets/rooms/detectives/sprites/coffee_station.png" id="4_gumb7"]
+[ext_resource type="Texture2D" uid="uid://d2ubosng01rmj" path="res://assets/rooms/detectives/sprites/rug_office.png" id="5_evd32"]
+[ext_resource type="Texture2D" uid="uid://g7ev07opahra" path="res://assets/rooms/detectives/sprites/chair_boss.png" id="6_bhqqd"]
+[ext_resource type="Texture2D" uid="uid://cpyeftfbrnrki" path="res://assets/rooms/detectives/sprites/desk_chief.png" id="7_lgqgi"]
+[ext_resource type="Texture2D" uid="uid://c2fthtek5iag3" path="res://assets/rooms/detectives/sprites/chair_guest.png" id="8_tdjp6"]
+[ext_resource type="Texture2D" uid="uid://dcn4rhnkvck3p" path="res://assets/rooms/detectives/sprites/desk_detective.png" id="9_kocvd"]
+[ext_resource type="Texture2D" uid="uid://dl275tbxg8sby" path="res://assets/rooms/detectives/sprites/chair_desk.png" id="10_0j5yr"]
+[ext_resource type="Texture2D" uid="uid://dgnfq4svq3jp1" path="res://assets/rooms/detectives/sprites/water_cooler.png" id="11_f7usa"]
+[ext_resource type="Texture2D" uid="uid://fus3dw81dq4q" path="res://assets/rooms/detectives/sprites/bin_dark.png" id="12_5lj0a"]
+[ext_resource type="Texture2D" uid="uid://d1qmaipl3q0hk" path="res://assets/rooms/detectives/sprites/copier.png" id="13_q80s7"]
+[ext_resource type="Texture2D" uid="uid://c10mwlssuubl8" path="res://assets/rooms/detectives/sprites/vent.png" id="14_r5lya"]
+[ext_resource type="Texture2D" uid="uid://def5p0cxiff40" path="res://assets/rooms/detectives/sprites/sign_cib.png" id="15_igepg"]
+[ext_resource type="Texture2D" uid="uid://cjqqyi4f0k6we" path="res://assets/rooms/detectives/sprites/clock_wall.png" id="16_7vqie"]
+[ext_resource type="Script" uid="uid://bu61dy3ol82k2" path="res://scripts/core/ArnavController.cs" id="16_fg2kw"]
+[ext_resource type="Texture2D" uid="uid://42g1elvdkdub" path="res://assets/rooms/detectives/sprites/map_world.png" id="17_fg2kw"]
+[ext_resource type="Texture2D" uid="uid://bd6fg2omwd2fm" path="res://assets/characters/arnav/arnav_shadow.png" id="17_ua08f"]
+[ext_resource type="SpriteFrames" path="res://resources/arnav_sprite_frames.tres" id="18_j0udp"]
+[ext_resource type="Texture2D" uid="uid://cm6yt6cq042cw" path="res://assets/rooms/detectives/sprites/frame_grid.png" id="18_ua08f"]
+[ext_resource type="Texture2D" uid="uid://bwhk1sb0dycpu" path="res://assets/rooms/detectives/sprites/certificate.png" id="19_j0udp"]
+[ext_resource type="Texture2D" uid="uid://dne28y4danuqn" path="res://assets/rooms/detectives/sprites/lamp_tube.png" id="20_m86um"]
+[ext_resource type="Texture2D" uid="uid://b32ilcjscxkoo" path="res://assets/rooms/detectives/sprites/lamp_warm.png" id="21_oo1s5"]
+[ext_resource type="Texture2D" uid="uid://bkvggpdnwi2x4" path="res://assets/rooms/detectives/sprites/door_wood.png" id="22_jgb73"]
+[ext_resource type="Texture2D" uid="uid://ca2rc1rud5jc1" path="res://assets/rooms/detectives/sprites/keypad.png" id="23_ki42r"]
+[ext_resource type="Texture2D" uid="uid://cj3suaylyqjaw" path="res://assets/rooms/corridor/sprites/door_south_recess.png" id="28_ua08f"]
+[ext_resource type="Texture2D" uid="uid://5gk6jx3s1eae" path="res://assets/rooms/corridor/sprites/door_south_frame.png" id="29_j0udp"]
+[ext_resource type="SpriteFrames" path="res://resources/corridor_south_door_frames.tres" id="30_m86um"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_m86um"]
+radius = 9.0
+height = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_oo1s5"]
+radius = 52.0
+
+[node name="DetectiveDepartment" type="Node2D" unique_id=16963208]
+script = ExtResource("1_igepg")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1965076190]
+position = Vector2(557, 417)
+texture = ExtResource("1_7opmh")
+
+[node name="Furniture" type="Node2D" parent="." unique_id=1679814835]
+
+[node name="BoardCase" type="Sprite2D" parent="Furniture" unique_id=73774711]
+position = Vector2(549, 147)
+texture = ExtResource("2_cm03b")
+
+[node name="BookcasePlant" type="Sprite2D" parent="Furniture" unique_id=1843611529]
+position = Vector2(116, 214)
+texture = ExtResource("3_2oolj")
+
+[node name="CoffeeStation" type="Sprite2D" parent="Furniture" unique_id=1801899256]
+position = Vector2(986, 255)
+texture = ExtResource("4_gumb7")
+
+[node name="RugOffice" type="Sprite2D" parent="Furniture" unique_id=1510079269]
+position = Vector2(557, 410)
+texture = ExtResource("5_evd32")
+
+[node name="ChairBoss" type="Sprite2D" parent="Furniture" unique_id=388808716]
+position = Vector2(557, 300)
+texture = ExtResource("6_bhqqd")
+
+[node name="DeskChief" type="Sprite2D" parent="Furniture" unique_id=881396858]
+position = Vector2(557, 372)
+texture = ExtResource("7_lgqgi")
+
+[node name="ChairGuest" type="Sprite2D" parent="Furniture" unique_id=1906484629]
+position = Vector2(503, 455)
+texture = ExtResource("8_tdjp6")
+
+[node name="ChairGuest2" type="Sprite2D" parent="Furniture" unique_id=1114666529]
+position = Vector2(614, 455)
+texture = ExtResource("8_tdjp6")
+
+[node name="DeskDetective" type="Sprite2D" parent="Furniture" unique_id=247655624]
+position = Vector2(256, 447)
+texture = ExtResource("9_kocvd")
+
+[node name="DeskDetective2" type="Sprite2D" parent="Furniture" unique_id=1258236337]
+position = Vector2(870, 447)
+texture = ExtResource("9_kocvd")
+
+[node name="DeskDetective3" type="Sprite2D" parent="Furniture" unique_id=679124588]
+position = Vector2(256, 601)
+texture = ExtResource("9_kocvd")
+
+[node name="DeskDetective4" type="Sprite2D" parent="Furniture" unique_id=1451880617]
+position = Vector2(554, 601)
+texture = ExtResource("9_kocvd")
+
+[node name="DeskDetective5" type="Sprite2D" parent="Furniture" unique_id=2108832497]
+position = Vector2(857, 601)
+texture = ExtResource("9_kocvd")
+
+[node name="ChairDesk" type="Sprite2D" parent="Furniture" unique_id=1218418754]
+position = Vector2(260, 496)
+texture = ExtResource("10_0j5yr")
+
+[node name="ChairDesk2" type="Sprite2D" parent="Furniture" unique_id=1956103386]
+position = Vector2(876, 496)
+texture = ExtResource("10_0j5yr")
+
+[node name="ChairDesk3" type="Sprite2D" parent="Furniture" unique_id=889796332]
+position = Vector2(260, 650)
+texture = ExtResource("10_0j5yr")
+
+[node name="ChairDesk4" type="Sprite2D" parent="Furniture" unique_id=1779259253]
+position = Vector2(554, 650)
+texture = ExtResource("10_0j5yr")
+
+[node name="ChairDesk5" type="Sprite2D" parent="Furniture" unique_id=125883039]
+position = Vector2(860, 650)
+texture = ExtResource("10_0j5yr")
+
+[node name="WaterCooler" type="Sprite2D" parent="Furniture" unique_id=1815227748]
+position = Vector2(1045, 411)
+texture = ExtResource("11_f7usa")
+
+[node name="BinDark" type="Sprite2D" parent="Furniture" unique_id=2047478535]
+position = Vector2(1012, 435)
+texture = ExtResource("12_5lj0a")
+
+[node name="Copier" type="Sprite2D" parent="Furniture" unique_id=1411884345]
+position = Vector2(1028, 531)
+texture = ExtResource("13_q80s7")
+
+[node name="Vent" type="Sprite2D" parent="Furniture" unique_id=1357760614]
+position = Vector2(131, 774)
+texture = ExtResource("14_r5lya")
+
+[node name="Vent2" type="Sprite2D" parent="Furniture" unique_id=2113452796]
+position = Vector2(414, 774)
+texture = ExtResource("14_r5lya")
+
+[node name="Vent3" type="Sprite2D" parent="Furniture" unique_id=276291785]
+position = Vector2(701, 774)
+texture = ExtResource("14_r5lya")
+
+[node name="Vent4" type="Sprite2D" parent="Furniture" unique_id=111612844]
+position = Vector2(984, 774)
+texture = ExtResource("14_r5lya")
+
+[node name="Arnav" type="CharacterBody2D" parent="Furniture" unique_id=1484176499]
+z_index = 1
+position = Vector2(615, 695)
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("16_fg2kw")
+move_speed = 148.0
+room_size = Vector2(559, 744)
+nav_bounds = Rect2(36, 150, 484, 506)
+
+[node name="Shadow" type="Sprite2D" parent="Furniture/Arnav" unique_id=737706275]
+modulate = Color(1, 1, 1, 0.78)
+position = Vector2(0, 1)
+texture = ExtResource("17_ua08f")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Furniture/Arnav" unique_id=1265669780]
+position = Vector2(-50, -125)
+sprite_frames = ExtResource("18_j0udp")
+animation = &"idle_down"
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Furniture/Arnav" unique_id=2063326519]
+position = Vector2(0, -4)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_m86um")
+
+[node name="InteractionSensor" type="Area2D" parent="Furniture/Arnav" unique_id=1352680651]
+position = Vector2(0, -4)
+collision_layer = 0
+collision_mask = 8
+
+[node name="Shape" type="CollisionShape2D" parent="Furniture/Arnav/InteractionSensor" unique_id=1756966054]
+shape = SubResource("CircleShape2D_oo1s5")
+
+[node name="WallDecorations" type="Node2D" parent="." unique_id=1333590539]
+
+[node name="SignCib" type="Sprite2D" parent="WallDecorations" unique_id=1050170750]
+position = Vector2(244, 115)
+texture = ExtResource("15_igepg")
+
+[node name="ClockWall" type="Sprite2D" parent="WallDecorations" unique_id=241471190]
+position = Vector2(850, 70)
+texture = ExtResource("16_7vqie")
+
+[node name="MapWorld" type="Sprite2D" parent="WallDecorations" unique_id=1189073163]
+position = Vector2(859, 136)
+texture = ExtResource("17_fg2kw")
+
+[node name="FrameGrid" type="Sprite2D" parent="WallDecorations" unique_id=598966808]
+position = Vector2(949, 135)
+texture = ExtResource("18_ua08f")
+
+[node name="Certificate" type="Sprite2D" parent="WallDecorations" unique_id=886108321]
+position = Vector2(1024, 125)
+texture = ExtResource("19_j0udp")
+
+[node name="LampTube" type="Sprite2D" parent="WallDecorations" unique_id=1155651298]
+position = Vector2(542, 59)
+texture = ExtResource("20_m86um")
+
+[node name="LampWarm" type="Sprite2D" parent="WallDecorations" unique_id=1777905054]
+position = Vector2(260, 766)
+texture = ExtResource("21_oo1s5")
+
+[node name="LampWarm2" type="Sprite2D" parent="WallDecorations" unique_id=1305105906]
+position = Vector2(854, 766)
+texture = ExtResource("21_oo1s5")
+
+[node name="Entrance" type="Node2D" parent="." unique_id=1236302969]
+
+[node name="DoorWood" type="Sprite2D" parent="Entrance" unique_id=1368130345]
+visible = false
+position = Vector2(555, 760)
+texture = ExtResource("22_jgb73")
+
+[node name="Keypad" type="Sprite2D" parent="Entrance" unique_id=1461429173]
+position = Vector2(614, 770)
+texture = ExtResource("23_ki42r")
+
+[node name="DoorExitRecess" type="Sprite2D" parent="Entrance" unique_id=648449305]
+position = Vector2(525, 717)
+texture = ExtResource("28_ua08f")
+centered = false
+
+[node name="DoorExitFrame" type="Sprite2D" parent="Entrance" unique_id=49901424]
+position = Vector2(517, 704)
+texture = ExtResource("29_j0udp")
+centered = false
+
+[node name="DoorExitHinge" type="Node2D" parent="Entrance" unique_id=1989112879]
+z_index = 3
+z_as_relative = false
+position = Vector2(525, 717)
+
+[node name="DoorExitAnim" type="AnimatedSprite2D" parent="Entrance/DoorExitHinge" unique_id=1165023039]
+position = Vector2(-14, -26)
+sprite_frames = ExtResource("30_m86um")
+animation = &"closed"
+centered = false
+
+[node name="SpawnFromCorridor" type="Marker2D" parent="." unique_id=1742393314]
+position = Vector2(617, 692)

@@ -1,16 +1,12 @@
 [gd_scene format=3 uid="uid://dlqle2wkte2fv"]
 
 [ext_resource type="SpriteFrames" path="res://resources/arnav_sprite_frames.tres" id="frames_arnav"]
+[ext_resource type="SpriteFrames" path="res://resources/corridor_lobby_glass_frames.tres" id="frames_lobby_glass"]
 [ext_resource type="SpriteFrames" path="res://resources/corridor_r104_door_frames.tres" id="frames_r104_door"]
 [ext_resource type="SpriteFrames" path="res://resources/corridor_south_door_frames.tres" id="frames_south_door"]
-[ext_resource type="SpriteFrames" path="res://resources/corridor_lobby_glass_frames.tres" id="frames_lobby_glass"]
-[ext_resource type="Texture2D" path="res://assets/rooms/corridor/sprites/door_lobby_frame.png" id="tex_lobby_frame"]
-[ext_resource type="Texture2D" path="res://assets/rooms/corridor/sprites/door_lobby_recess.png" id="tex_lobby_recess"]
-[ext_resource type="Texture2D" path="res://assets/rooms/corridor/sprites/door_south_frame.png" id="tex_south_frame"]
-[ext_resource type="Texture2D" path="res://assets/rooms/corridor/sprites/door_south_recess.png" id="tex_south_recess"]
-[ext_resource type="Script" path="res://scripts/core/ArnavController.cs" id="script_arnav"]
-[ext_resource type="Script" path="res://scripts/rooms/Corridor.cs" id="script_corridor"]
-[ext_resource type="Script" path="res://scripts/core/OfficeInteractable.cs" id="script_interactable"]
+[ext_resource type="Script" uid="uid://bu61dy3ol82k2" path="res://scripts/core/ArnavController.cs" id="script_arnav"]
+[ext_resource type="Script" uid="uid://ckvtgdj7k2si6" path="res://scripts/rooms/Corridor.cs" id="script_corridor"]
+[ext_resource type="Script" uid="uid://dx1uhvsjyorwd" path="res://scripts/core/OfficeInteractable.cs" id="script_interactable"]
 [ext_resource type="Texture2D" uid="uid://bd6fg2omwd2fm" path="res://assets/characters/arnav/arnav_shadow.png" id="tex_arnav_shadow"]
 [ext_resource type="Texture2D" uid="uid://betwwkb8cxr2b" path="res://assets/rooms/corridor/room/background.png" id="tex_bg"]
 [ext_resource type="Texture2D" uid="uid://dltbl8amfugxh" path="res://assets/rooms/corridor/sprites/cctv_left.png" id="tex_cctv_left"]
@@ -22,6 +18,8 @@
 [ext_resource type="Texture2D" uid="uid://v54x713h1vxa" path="res://assets/rooms/corridor/room/floor.png" id="tex_floor"]
 [ext_resource type="Texture2D" uid="uid://rlqe0o00eia" path="res://assets/rooms/corridor/sprites/keypad.png" id="tex_keypad"]
 [ext_resource type="Texture2D" uid="uid://3hxiqsbqev0" path="res://assets/rooms/corridor/sprites/lamp_door.png" id="tex_lamp_door"]
+[ext_resource type="Texture2D" uid="uid://ns030u14mlxf" path="res://assets/rooms/corridor/sprites/door_lobby_frame.png" id="tex_lobby_frame"]
+[ext_resource type="Texture2D" uid="uid://dyvo1h2vwpl36" path="res://assets/rooms/corridor/sprites/door_lobby_recess.png" id="tex_lobby_recess"]
 [ext_resource type="Texture2D" uid="uid://dsl2eei4xebs3" path="res://assets/rooms/corridor/sprites/noticeboard.png" id="tex_noticeboard"]
 [ext_resource type="Texture2D" uid="uid://pesv6qio1oxh" path="res://assets/rooms/corridor/sprites/photo_group.png" id="tex_photo_group"]
 [ext_resource type="Texture2D" uid="uid://bywc25hvbn3l3" path="res://assets/rooms/corridor/sprites/picture_building.png" id="tex_picture_building"]
@@ -47,6 +45,8 @@
 [ext_resource type="Texture2D" uid="uid://6cyyikcquunk" path="res://assets/rooms/corridor/sprites/sign_forensics.png" id="tex_sign_forensics"]
 [ext_resource type="Texture2D" uid="uid://bws0mw63bjl1u" path="res://assets/rooms/corridor/sprites/sign_interrogation.png" id="tex_sign_interrogation"]
 [ext_resource type="Texture2D" uid="uid://dx3d7thqgwcad" path="res://assets/rooms/corridor/sprites/sign_observation.png" id="tex_sign_observation"]
+[ext_resource type="Texture2D" uid="uid://5gk6jx3s1eae" path="res://assets/rooms/corridor/sprites/door_south_frame.png" id="tex_south_frame"]
+[ext_resource type="Texture2D" uid="uid://cj3suaylyqjaw" path="res://assets/rooms/corridor/sprites/door_south_recess.png" id="tex_south_recess"]
 [ext_resource type="Texture2D" uid="uid://6w1ucg3nd0fp" path="res://assets/rooms/corridor/sprites/vent.png" id="tex_vent"]
 [ext_resource type="Texture2D" uid="uid://2x6fvrcqe" path="res://assets/rooms/corridor/room/walls.png" id="tex_walls"]
 
@@ -78,11 +78,11 @@ size = Vector2(58, 26)
 [sub_resource type="CircleShape2D" id="Circ_PlantPotSmall"]
 radius = 16.0
 
-[sub_resource type="CircleShape2D" id="Circ_PlantPotMed"]
-radius = 18.0
-
 [sub_resource type="CircleShape2D" id="Circ_PlantPotLarge"]
 radius = 19.0
+
+[sub_resource type="CircleShape2D" id="Circ_PlantPotMed"]
+radius = 18.0
 
 [sub_resource type="RectangleShape2D" id="Rect_IA_Door"]
 size = Vector2(76, 112)
@@ -142,10 +142,10 @@ position = Vector2(1726, 294)
 [node name="SpawnLobbyCenter" type="Marker2D" parent="." unique_id=39270673]
 position = Vector2(680, 386)
 
-[node name="SpawnFromInterrogation" type="Marker2D" parent="."]
+[node name="SpawnFromInterrogation" type="Marker2D" parent="." unique_id=2017953129]
 position = Vector2(1329, 392)
 
-[node name="SpawnFromObservation" type="Marker2D" parent="."]
+[node name="SpawnFromObservation" type="Marker2D" parent="." unique_id=561876650]
 position = Vector2(1720, 392)
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1411054338]
@@ -189,17 +189,17 @@ position = Vector2(1620, 179)
 texture = ExtResource("tex_certificate")
 centered = false
 
-[node name="DoorLobbyGlassRecess" type="Sprite2D" parent="WallFixtures"]
+[node name="DoorLobbyGlassRecess" type="Sprite2D" parent="WallFixtures" unique_id=1458924079]
 position = Vector2(652, 424)
 texture = ExtResource("tex_lobby_recess")
 centered = false
 
-[node name="DoorLobbyGlassFrame" type="Sprite2D" parent="WallFixtures"]
+[node name="DoorLobbyGlassFrame" type="Sprite2D" parent="WallFixtures" unique_id=266450668]
 position = Vector2(640, 414)
 texture = ExtResource("tex_lobby_frame")
 centered = false
 
-[node name="DoorLobbyGlassAnim" type="AnimatedSprite2D" parent="WallFixtures"]
+[node name="DoorLobbyGlassAnim" type="AnimatedSprite2D" parent="WallFixtures" unique_id=84616174]
 position = Vector2(652, 424)
 sprite_frames = ExtResource("frames_lobby_glass")
 animation = &"closed"
@@ -211,23 +211,25 @@ texture = ExtResource("tex_door_north_wing")
 centered = false
 
 [node name="DoorNorthWing_2" type="Sprite2D" parent="WallFixtures" unique_id=1311914390]
+visible = false
 position = Vector2(655, 157)
 texture = ExtResource("tex_door_north_wing")
 centered = false
 
 [node name="DoorNorthWing_3" type="Sprite2D" parent="WallFixtures" unique_id=190184526]
+visible = false
 position = Vector2(1268, 157)
 texture = ExtResource("tex_door_north_wing")
-centered = false
-
-[node name="DoorR104Recess" type="Sprite2D" parent="WallFixtures" unique_id=1876856024]
-position = Vector2(1697, 170)
-texture = ExtResource("tex_r104_recess")
 centered = false
 
 [node name="DoorR104Frame" type="Sprite2D" parent="WallFixtures" unique_id=370765401]
 position = Vector2(1688, 157)
 texture = ExtResource("tex_r104_frame")
+centered = false
+
+[node name="DoorR104Recess" type="Sprite2D" parent="WallFixtures" unique_id=1876856024]
+position = Vector2(1697, 170)
+texture = ExtResource("tex_r104_recess")
 centered = false
 
 [node name="DoorR104Hinge" type="Node2D" parent="WallFixtures" unique_id=158266169]
@@ -246,46 +248,46 @@ position = Vector2(227, 417)
 texture = ExtResource("tex_door_south_wing")
 centered = false
 
-[node name="DoorR301Recess" type="Sprite2D" parent="WallFixtures"]
+[node name="DoorR301Recess" type="Sprite2D" parent="WallFixtures" unique_id=879632444]
 position = Vector2(1301, 430)
 texture = ExtResource("tex_south_recess")
 centered = false
 
-[node name="DoorR301Frame" type="Sprite2D" parent="WallFixtures"]
+[node name="DoorR301Frame" type="Sprite2D" parent="WallFixtures" unique_id=845544558]
 position = Vector2(1293, 417)
 texture = ExtResource("tex_south_frame")
 centered = false
 
-[node name="DoorR301Hinge" type="Node2D" parent="WallFixtures"]
+[node name="DoorR301Hinge" type="Node2D" parent="WallFixtures" unique_id=305884285]
 z_index = 3
 z_as_relative = false
 position = Vector2(1301, 430)
 
-[node name="DoorR301Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR301Hinge"]
+[node name="DoorR301Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR301Hinge" unique_id=1005939220]
 position = Vector2(-14, -28)
 sprite_frames = ExtResource("frames_south_door")
 animation = &"closed"
 centered = false
 
-[node name="DoorR302Recess" type="Sprite2D" parent="WallFixtures"]
+[node name="DoorR302Recess" type="Sprite2D" parent="WallFixtures" unique_id=1200162393]
 position = Vector2(1692, 430)
 texture = ExtResource("tex_south_recess")
 centered = false
 
-[node name="DoorR302Frame" type="Sprite2D" parent="WallFixtures"]
+[node name="DoorR302Frame" type="Sprite2D" parent="WallFixtures" unique_id=328774986]
 position = Vector2(1684, 417)
 texture = ExtResource("tex_south_frame")
 centered = false
 
-[node name="DoorR302Hinge" type="Node2D" parent="WallFixtures"]
+[node name="DoorR302Hinge" type="Node2D" parent="WallFixtures" unique_id=1123291442]
 z_index = 3
 z_as_relative = false
 position = Vector2(1692, 430)
 
-[node name="DoorR302Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR302Hinge"]
+[node name="DoorR302Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR302Hinge" unique_id=113979338]
 position = Vector2(-14, -28)
 sprite_frames = ExtResource("frames_south_door")
-animation = &"closed"
+animation = &"opening"
 centered = false
 
 [node name="FireExtinguisher" type="Sprite2D" parent="WallFixtures" unique_id=1465712744]
@@ -446,6 +448,48 @@ centered = false
 [node name="Vent_2" type="Sprite2D" parent="WallFixtures" unique_id=5472161]
 position = Vector2(1057, 463)
 texture = ExtResource("tex_vent")
+centered = false
+
+[node name="DoorR102Frame2" type="Sprite2D" parent="WallFixtures" unique_id=1895037819]
+position = Vector2(655, 157)
+texture = ExtResource("tex_r104_frame")
+centered = false
+
+[node name="DoorR102Recess2" type="Sprite2D" parent="WallFixtures" unique_id=1288450898]
+position = Vector2(664, 170)
+texture = ExtResource("tex_r104_recess")
+centered = false
+
+[node name="DoorR102Hinge2" type="Node2D" parent="WallFixtures" unique_id=523611250]
+z_index = 3
+z_as_relative = false
+position = Vector2(664, 170)
+
+[node name="DoorR102Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR102Hinge2" unique_id=1776780239]
+position = Vector2(-14, -28)
+sprite_frames = ExtResource("frames_r104_door")
+animation = &"closed"
+centered = false
+
+[node name="DoorR103Frame" type="Sprite2D" parent="WallFixtures" unique_id=517743901]
+position = Vector2(1268, 157)
+texture = ExtResource("tex_r104_frame")
+centered = false
+
+[node name="DoorR103Recess" type="Sprite2D" parent="WallFixtures" unique_id=1098222172]
+position = Vector2(1277, 170)
+texture = ExtResource("tex_r104_recess")
+centered = false
+
+[node name="DoorR103Hinge" type="Node2D" parent="WallFixtures" unique_id=827357297]
+z_index = 3
+z_as_relative = false
+position = Vector2(1277, 170)
+
+[node name="DoorR103Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR103Hinge" unique_id=646122748]
+position = Vector2(-14, -28)
+sprite_frames = ExtResource("frames_r104_door")
+animation = &"closed"
 centered = false
 
 [node name="Furniture" type="Node2D" parent="." unique_id=585503161]
@@ -933,18 +977,18 @@ energy = 0.0
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.15
 
-[node name="LightR301Spill" type="PointLight2D" parent="Lighting/Lights"]
+[node name="LightR301Spill" type="PointLight2D" parent="Lighting/Lights" unique_id=1834620574]
 position = Vector2(1329, 445)
 enabled = false
-color = Color(0.76, 0.88, 1.0, 1)
+color = Color(0.76, 0.88, 1, 1)
 energy = 0.0
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.15
 
-[node name="LightR302Spill" type="PointLight2D" parent="Lighting/Lights"]
+[node name="LightR302Spill" type="PointLight2D" parent="Lighting/Lights" unique_id=1263358826]
 position = Vector2(1720, 445)
 enabled = false
-color = Color(0.45, 0.76, 1.0, 1)
+color = Color(0.45, 0.76, 1, 1)
 energy = 0.0
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.15

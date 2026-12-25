@@ -1,0 +1,302 @@
+[gd_scene format=3 uid="uid://dy3vdqimjhxea"]
+
+[ext_resource type="Script" uid="uid://by7158hrf2v85" path="res://scripts/rooms/ForensicsLab.cs" id="1_uumwt"]
+[ext_resource type="Texture2D" uid="uid://dtiirlty8blg5" path="res://assets/rooms/forensics/background.png" id="1_vjfpu"]
+[ext_resource type="Texture2D" uid="uid://065idwlfhbk1" path="res://assets/rooms/forensics/sprites/lab_table_1.png" id="2_0c44g"]
+[ext_resource type="Texture2D" uid="uid://b5xinvxhe5hpt" path="res://assets/rooms/forensics/sprites/lab_table_2.png" id="3_e4o04"]
+[ext_resource type="Texture2D" uid="uid://b7ug3gd40uqnv" path="res://assets/rooms/forensics/sprites/lab_table_3.png" id="4_qcb88"]
+[ext_resource type="Texture2D" uid="uid://bc2emxj0xwb3o" path="res://assets/rooms/forensics/sprites/lab_table_4.png" id="5_o36vk"]
+[ext_resource type="Texture2D" uid="uid://ydihy8qiw4ap" path="res://assets/rooms/forensics/sprites/shelf_samples.png" id="6_e4lvv"]
+[ext_resource type="Texture2D" uid="uid://bex0f0facxlku" path="res://assets/rooms/forensics/sprites/fridge_a.png" id="7_o6w8q"]
+[ext_resource type="Texture2D" uid="uid://kcgoc1y6napa" path="res://assets/rooms/forensics/sprites/fridge_b.png" id="8_d5ec0"]
+[ext_resource type="Texture2D" uid="uid://de3imbgh3lfuj" path="res://assets/rooms/forensics/sprites/counter_lab.png" id="9_behf3"]
+[ext_resource type="Texture2D" uid="uid://b1y7qr118qokj" path="res://assets/rooms/forensics/sprites/fridge_c.png" id="10_3dmko"]
+[ext_resource type="Texture2D" uid="uid://bxmyopotl54la" path="res://assets/rooms/forensics/sprites/desk_scanner.png" id="11_behf3"]
+[ext_resource type="Texture2D" uid="uid://b8ki7hy10mmof" path="res://assets/rooms/forensics/sprites/desk_prints.png" id="12_3dmko"]
+[ext_resource type="Texture2D" uid="uid://digy318yjuiv8" path="res://assets/rooms/forensics/sprites/chair_desk.png" id="13_7qinp"]
+[ext_resource type="Texture2D" uid="uid://cow0n31gbwwmw" path="res://assets/rooms/forensics/sprites/trolley.png" id="14_upw0l"]
+[ext_resource type="Texture2D" uid="uid://b03w31oea825i" path="res://assets/rooms/forensics/sprites/sink_counter.png" id="15_1cgqj"]
+[ext_resource type="Texture2D" uid="uid://dwnrklmje182j" path="res://assets/rooms/forensics/sprites/scale_unit.png" id="16_lbky4"]
+[ext_resource type="Texture2D" uid="uid://dj33f2bx2h5j2" path="res://assets/rooms/forensics/sprites/freezer_unit.png" id="17_ost26"]
+[ext_resource type="Texture2D" uid="uid://hfa3fl4cgho7" path="res://assets/rooms/forensics/sprites/bins_cart.png" id="18_cumhj"]
+[ext_resource type="Texture2D" uid="uid://dv313ipiobwa7" path="res://assets/rooms/forensics/sprites/chair_side.png" id="19_lbky4"]
+[ext_resource type="Texture2D" uid="uid://q3o8t24o5226" path="res://assets/rooms/forensics/sprites/chair_side_r.png" id="20_ost26"]
+[ext_resource type="Texture2D" uid="uid://ce7tc8esawwjq" path="res://assets/rooms/forensics/sprites/vent_top.png" id="21_mxdnb"]
+[ext_resource type="Script" uid="uid://bu61dy3ol82k2" path="res://scripts/core/ArnavController.cs" id="21_nw7ms"]
+[ext_resource type="Texture2D" uid="uid://bd6fg2omwd2fm" path="res://assets/characters/arnav/arnav_shadow.png" id="22_uumwt"]
+[ext_resource type="Texture2D" uid="uid://b76jkajvvdls6" path="res://assets/rooms/forensics/sprites/lamp_tube.png" id="22_w8wo2"]
+[ext_resource type="SpriteFrames" path="res://resources/arnav_sprite_frames.tres" id="23_0g4wo"]
+[ext_resource type="Texture2D" uid="uid://cu3cjck8f7qiq" path="res://assets/rooms/forensics/sprites/clock_wall.png" id="23_2ncef"]
+[ext_resource type="Texture2D" uid="uid://camp4yq23xxol" path="res://assets/rooms/forensics/sprites/cctv.png" id="24_2e2jj"]
+[ext_resource type="Texture2D" uid="uid://cax1pv8dyiulj" path="res://assets/rooms/forensics/sprites/poster_prints.png" id="25_ykhku"]
+[ext_resource type="Texture2D" uid="uid://bwu1hqdcur0o0" path="res://assets/rooms/forensics/sprites/first_aid.png" id="26_nw7ms"]
+[ext_resource type="Texture2D" uid="uid://kw2b5pnt3268" path="res://assets/rooms/forensics/sprites/sign_biohazard.png" id="27_uumwt"]
+[ext_resource type="Texture2D" uid="uid://oevu6cj4dhej" path="res://assets/rooms/forensics/sprites/cabinet_files.png" id="28_0g4wo"]
+[ext_resource type="Texture2D" uid="uid://fs4u21ckkbvo" path="res://assets/rooms/forensics/sprites/dispenser.png" id="29_jpref"]
+[ext_resource type="Texture2D" uid="uid://bad3utm6jllte" path="res://assets/rooms/forensics/sprites/lamp_warm.png" id="30_g4su5"]
+[ext_resource type="Texture2D" uid="uid://d1gp3ektynad7" path="res://assets/rooms/forensics/sprites/vent.png" id="31_ga05b"]
+[ext_resource type="Texture2D" uid="uid://bbejd4eypsvs8" path="res://assets/rooms/forensics/sprites/door_wood.png" id="32_2ncef"]
+[ext_resource type="Texture2D" uid="uid://bt358j42aliim" path="res://assets/rooms/forensics/sprites/keypad.png" id="33_2e2jj"]
+[ext_resource type="Texture2D" uid="uid://cj3suaylyqjaw" path="res://assets/rooms/corridor/sprites/door_south_recess.png" id="38_g4su5"]
+[ext_resource type="Texture2D" uid="uid://5gk6jx3s1eae" path="res://assets/rooms/corridor/sprites/door_south_frame.png" id="39_ga05b"]
+[ext_resource type="SpriteFrames" path="res://resources/corridor_south_door_frames.tres" id="40_fr4gx"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jpref"]
+radius = 9.0
+height = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_g4su5"]
+radius = 52.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vw76g"]
+size = Vector2(121, 166)
+
+[node name="ForensicsLab" type="Node2D" unique_id=1152388533]
+script = ExtResource("1_uumwt")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=76448328]
+position = Vector2(561, 432)
+texture = ExtResource("1_vjfpu")
+
+[node name="Furniture" type="Node2D" parent="." unique_id=1729452976]
+
+[node name="LabTable1" type="Sprite2D" parent="Furniture" unique_id=672203231]
+position = Vector2(422, 348)
+texture = ExtResource("2_0c44g")
+
+[node name="LabTable2" type="Sprite2D" parent="Furniture" unique_id=68784862]
+position = Vector2(684, 348)
+texture = ExtResource("3_e4o04")
+
+[node name="LabTable3" type="Sprite2D" parent="Furniture" unique_id=1442521745]
+position = Vector2(422, 566)
+texture = ExtResource("4_qcb88")
+
+[node name="LabTable4" type="Sprite2D" parent="Furniture" unique_id=34251396]
+position = Vector2(684, 566)
+texture = ExtResource("5_o36vk")
+
+[node name="ShelfSamples" type="Sprite2D" parent="Furniture" unique_id=1814066987]
+position = Vector2(143, 175)
+texture = ExtResource("6_e4lvv")
+
+[node name="FridgeA" type="Sprite2D" parent="Furniture" unique_id=594598876]
+position = Vector2(278, 164)
+texture = ExtResource("7_o6w8q")
+
+[node name="FridgeB" type="Sprite2D" parent="Furniture" unique_id=1821089678]
+position = Vector2(349, 164)
+texture = ExtResource("8_d5ec0")
+
+[node name="CounterLab" type="Sprite2D" parent="Furniture" unique_id=1986628252]
+position = Vector2(584, 164)
+texture = ExtResource("9_behf3")
+
+[node name="FridgeC" type="Sprite2D" parent="Furniture" unique_id=939253667]
+position = Vector2(821, 164)
+texture = ExtResource("10_3dmko")
+
+[node name="DeskScanner" type="Sprite2D" parent="Furniture" unique_id=755878407]
+position = Vector2(145, 535)
+texture = ExtResource("11_behf3")
+
+[node name="DeskPrints" type="Sprite2D" parent="Furniture" unique_id=1565588773]
+position = Vector2(145, 345)
+texture = ExtResource("12_3dmko")
+
+[node name="ChairDesk1" type="Sprite2D" parent="Furniture" unique_id=232679410]
+position = Vector2(150, 403)
+texture = ExtResource("13_7qinp")
+
+[node name="ChairDesk2" type="Sprite2D" parent="Furniture" unique_id=496202938]
+position = Vector2(150, 605)
+texture = ExtResource("13_7qinp")
+
+[node name="Trolley" type="Sprite2D" parent="Furniture" unique_id=1933548550]
+position = Vector2(925, 265)
+texture = ExtResource("14_upw0l")
+
+[node name="SinkCounter" type="Sprite2D" parent="Furniture" unique_id=1951274371]
+position = Vector2(925, 365)
+texture = ExtResource("15_1cgqj")
+
+[node name="ScaleUnit" type="Sprite2D" parent="Furniture" unique_id=206421462]
+position = Vector2(900, 525)
+texture = ExtResource("16_lbky4")
+
+[node name="BinsCart" type="Sprite2D" parent="Furniture" unique_id=287936119]
+position = Vector2(945, 660)
+texture = ExtResource("18_cumhj")
+
+[node name="ChairSide1" type="Sprite2D" parent="Furniture" unique_id=309658081]
+position = Vector2(340, 365)
+texture = ExtResource("19_lbky4")
+
+[node name="ChairSide2" type="Sprite2D" parent="Furniture" unique_id=1621197274]
+position = Vector2(608, 365)
+texture = ExtResource("19_lbky4")
+
+[node name="ChairSide3" type="Sprite2D" parent="Furniture" unique_id=1587496006]
+position = Vector2(335, 555)
+texture = ExtResource("19_lbky4")
+
+[node name="ChairSide4" type="Sprite2D" parent="Furniture" unique_id=207463582]
+position = Vector2(603, 555)
+texture = ExtResource("19_lbky4")
+
+[node name="ChairSideR1" type="Sprite2D" parent="Furniture" unique_id=611464491]
+position = Vector2(505, 365)
+texture = ExtResource("20_ost26")
+
+[node name="ChairSideR2" type="Sprite2D" parent="Furniture" unique_id=934100027]
+position = Vector2(765, 365)
+texture = ExtResource("20_ost26")
+
+[node name="ChairSideR3" type="Sprite2D" parent="Furniture" unique_id=2024595776]
+position = Vector2(510, 555)
+texture = ExtResource("20_ost26")
+
+[node name="ChairSideR4" type="Sprite2D" parent="Furniture" unique_id=817158518]
+position = Vector2(770, 555)
+texture = ExtResource("20_ost26")
+
+[node name="FreezerUnit" type="Sprite2D" parent="Furniture" unique_id=1247588728]
+position = Vector2(1015, 510)
+texture = ExtResource("17_ost26")
+
+[node name="Arnav" type="CharacterBody2D" parent="Furniture" unique_id=1910240416]
+z_index = 1
+position = Vector2(546, 692)
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("21_nw7ms")
+move_speed = 148.0
+room_size = Vector2(559, 744)
+nav_bounds = Rect2(36, 150, 484, 506)
+
+[node name="Shadow" type="Sprite2D" parent="Furniture/Arnav" unique_id=1399310573]
+modulate = Color(1, 1, 1, 0.78)
+position = Vector2(0, 1)
+texture = ExtResource("22_uumwt")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Furniture/Arnav" unique_id=1304381934]
+position = Vector2(-50, -125)
+sprite_frames = ExtResource("23_0g4wo")
+animation = &"idle_down"
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Furniture/Arnav" unique_id=1606936641]
+position = Vector2(0, -4)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_jpref")
+
+[node name="InteractionSensor" type="Area2D" parent="Furniture/Arnav" unique_id=1782676430]
+position = Vector2(0, -4)
+collision_layer = 0
+collision_mask = 8
+
+[node name="Shape" type="CollisionShape2D" parent="Furniture/Arnav/InteractionSensor" unique_id=1424669216]
+shape = SubResource("CircleShape2D_g4su5")
+
+[node name="WallDecorations" type="Node2D" parent="." unique_id=1387056610]
+
+[node name="VentTop" type="Sprite2D" parent="WallDecorations" unique_id=1295634450]
+position = Vector2(106, 85)
+texture = ExtResource("21_mxdnb")
+
+[node name="LampTube" type="Sprite2D" parent="WallDecorations" unique_id=1139909911]
+position = Vector2(570, 74)
+texture = ExtResource("22_w8wo2")
+
+[node name="ClockWall" type="Sprite2D" parent="WallDecorations" unique_id=1032935009]
+position = Vector2(928, 80)
+texture = ExtResource("23_2ncef")
+
+[node name="Cctv" type="Sprite2D" parent="WallDecorations" unique_id=1932997325]
+position = Vector2(1018, 84)
+texture = ExtResource("24_2e2jj")
+
+[node name="PosterPrints" type="Sprite2D" parent="WallDecorations" unique_id=307884599]
+position = Vector2(934, 133)
+texture = ExtResource("25_ykhku")
+
+[node name="FirstAid" type="Sprite2D" parent="WallDecorations" unique_id=52513552]
+position = Vector2(933, 195)
+texture = ExtResource("26_nw7ms")
+
+[node name="SignBiohazard" type="Sprite2D" parent="WallDecorations" unique_id=1229953982]
+position = Vector2(982, 200)
+texture = ExtResource("27_uumwt")
+
+[node name="CabinetFiles" type="Sprite2D" parent="WallDecorations" unique_id=459621358]
+position = Vector2(1027, 179)
+texture = ExtResource("28_0g4wo")
+
+[node name="Dispenser" type="Sprite2D" parent="WallDecorations" unique_id=1548201604]
+position = Vector2(1020, 288)
+texture = ExtResource("29_jpref")
+
+[node name="LampWarm" type="Sprite2D" parent="WallDecorations" unique_id=615913581]
+position = Vector2(250, 780)
+texture = ExtResource("30_g4su5")
+
+[node name="LampWarm2" type="Sprite2D" parent="WallDecorations" unique_id=1496899847]
+position = Vector2(844, 780)
+texture = ExtResource("30_g4su5")
+
+[node name="Vent" type="Sprite2D" parent="WallDecorations" unique_id=587168941]
+position = Vector2(125, 787)
+texture = ExtResource("31_ga05b")
+
+[node name="Vent2" type="Sprite2D" parent="WallDecorations" unique_id=2045301290]
+position = Vector2(420, 787)
+texture = ExtResource("31_ga05b")
+
+[node name="Vent3" type="Sprite2D" parent="WallDecorations" unique_id=1018195668]
+position = Vector2(690, 787)
+texture = ExtResource("31_ga05b")
+
+[node name="Vent4" type="Sprite2D" parent="WallDecorations" unique_id=959546935]
+position = Vector2(980, 787)
+texture = ExtResource("31_ga05b")
+
+[node name="Entrance" type="Node2D" parent="." unique_id=930547351]
+
+[node name="DoorWood" type="Sprite2D" parent="Entrance" unique_id=1769759998]
+visible = false
+position = Vector2(546, 770)
+texture = ExtResource("32_2ncef")
+
+[node name="Keypad" type="Sprite2D" parent="Entrance" unique_id=1785811010]
+position = Vector2(603, 778)
+texture = ExtResource("33_2e2jj")
+
+[node name="DoorExitRecess" type="Sprite2D" parent="Entrance" unique_id=186084369]
+position = Vector2(516, 727)
+texture = ExtResource("38_g4su5")
+centered = false
+
+[node name="DoorExitFrame" type="Sprite2D" parent="Entrance" unique_id=50050903]
+position = Vector2(508, 714)
+texture = ExtResource("39_ga05b")
+centered = false
+
+[node name="DoorExitHinge" type="Node2D" parent="Entrance" unique_id=1565018109]
+z_index = 3
+z_as_relative = false
+position = Vector2(516, 727)
+
+[node name="DoorExitAnim" type="AnimatedSprite2D" parent="Entrance/DoorExitHinge" unique_id=932805715]
+position = Vector2(-14, -26)
+sprite_frames = ExtResource("40_fr4gx")
+animation = &"opening"
+centered = false
+
+[node name="SpawnFromCorridor" type="Marker2D" parent="." unique_id=1642363215]
+position = Vector2(546, 680)
+
+[node name="Collisions" type="StaticBody2D" parent="." unique_id=1968503342]
+
+[node name="Table1Collisions" type="CollisionShape2D" parent="Collisions" unique_id=1974237176]
+position = Vector2(422.5, 362)
+shape = SubResource("RectangleShape2D_vw76g")
