@@ -148,6 +148,9 @@ public partial class CibWorkstation : CanvasLayer
         Layer = 30;
         EnsureState();
         BuildUi();
+        var evPacked = ResourceLoader.Load<PackedScene>("res://scenes/ui/evidence_timeline_view.tscn");
+        if (evPacked != null)
+            MountCustomEvidenceView(evPacked.Instantiate<Control>());
         Visible = false;
         IsOpen = false;
     }
@@ -348,6 +351,8 @@ public partial class CibWorkstation : CanvasLayer
         if (_evTimelinePane != null) _evTimelinePane.Visible = (s == 1);
         StyleSubTabButton(_evSubTabArchiveBtn, s == 0);
         StyleSubTabButton(_evSubTabTimelineBtn, s == 1);
+        if (_customEvidenceMount != null && _customEvidenceMount.GetChildCount() > 0 && _customEvidenceMount.GetChild(0) is EvidenceTimelineView etv)
+            etv.RefreshAll();
     }
 
     /// <summary>Slot for Chavi's RT-023-10 Leads &amp; Objectives view.</summary>

@@ -148,6 +148,12 @@ position = Vector2(1329, 392)
 [node name="SpawnFromObservation" type="Marker2D" parent="." unique_id=561876650]
 position = Vector2(1720, 392)
 
+[node name="SpawnFromEvidence" type="Marker2D" parent="."]
+position = Vector2(265, 294)
+
+[node name="SpawnFromBriefing" type="Marker2D" parent="."]
+position = Vector2(263, 392)
+
 [node name="Background" type="Sprite2D" parent="." unique_id=1411054338]
 texture = ExtResource("tex_bg")
 centered = false
@@ -205,9 +211,25 @@ sprite_frames = ExtResource("frames_lobby_glass")
 animation = &"closed"
 centered = false
 
-[node name="DoorNorthWing_1" type="Sprite2D" parent="WallFixtures" unique_id=1109591409]
+[node name="DoorR101Recess" type="Sprite2D" parent="WallFixtures"]
+position = Vector2(236, 170)
+texture = ExtResource("tex_r104_recess")
+centered = false
+
+[node name="DoorR101Frame" type="Sprite2D" parent="WallFixtures"]
 position = Vector2(227, 157)
-texture = ExtResource("tex_door_north_wing")
+texture = ExtResource("tex_r104_frame")
+centered = false
+
+[node name="DoorR101Hinge" type="Node2D" parent="WallFixtures"]
+z_index = 3
+z_as_relative = false
+position = Vector2(236, 170)
+
+[node name="DoorR101Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR101Hinge"]
+position = Vector2(-14, -28)
+sprite_frames = ExtResource("frames_r104_door")
+animation = &"closed"
 centered = false
 
 [node name="DoorNorthWing_2" type="Sprite2D" parent="WallFixtures" unique_id=1311914390]
@@ -243,9 +265,25 @@ sprite_frames = ExtResource("frames_r104_door")
 animation = &"closed"
 centered = false
 
-[node name="DoorSouthWing_1" type="Sprite2D" parent="WallFixtures" unique_id=1376462475]
+[node name="DoorR201Recess" type="Sprite2D" parent="WallFixtures"]
+position = Vector2(235, 430)
+texture = ExtResource("tex_south_recess")
+centered = false
+
+[node name="DoorR201Frame" type="Sprite2D" parent="WallFixtures"]
 position = Vector2(227, 417)
-texture = ExtResource("tex_door_south_wing")
+texture = ExtResource("tex_south_frame")
+centered = false
+
+[node name="DoorR201Hinge" type="Node2D" parent="WallFixtures"]
+z_index = 3
+z_as_relative = false
+position = Vector2(235, 430)
+
+[node name="DoorR201Anim" type="AnimatedSprite2D" parent="WallFixtures/DoorR201Hinge"]
+position = Vector2(-14, -28)
+sprite_frames = ExtResource("frames_south_door")
+animation = &"closed"
 centered = false
 
 [node name="DoorR301Recess" type="Sprite2D" parent="WallFixtures" unique_id=879632444]
@@ -681,7 +719,7 @@ script = ExtResource("script_interactable")
 object_id = "door_evidence_r101"
 display_name = "Evidence Room (R-101)"
 interaction_kind = 1
-prompt_verb = "Check Evidence Room (R-101)"
+prompt_verb = "Enter Evidence Room (R-101)"
 approach_point = Vector2(265, 290)
 entry_point = Vector2(265, 290)
 exit_point = Vector2(265, 290)
@@ -771,7 +809,7 @@ script = ExtResource("script_interactable")
 object_id = "door_briefing_r201"
 display_name = "Briefing Room (R-201)"
 interaction_kind = 1
-prompt_verb = "Check Briefing Room (R-201)"
+prompt_verb = "Enter Briefing Room (R-201)"
 approach_point = Vector2(263, 396)
 entry_point = Vector2(263, 396)
 exit_point = Vector2(263, 396)
@@ -989,6 +1027,22 @@ texture_scale = 1.15
 position = Vector2(1720, 445)
 enabled = false
 color = Color(0.45, 0.76, 1, 1)
+energy = 0.0
+texture = SubResource("GradientTexture2D_radial_light")
+texture_scale = 1.15
+
+[node name="LightR101Spill" type="PointLight2D" parent="Lighting/Lights"]
+position = Vector2(265, 249)
+enabled = false
+color = Color(1, 0.78, 0.44, 1)
+energy = 0.0
+texture = SubResource("GradientTexture2D_radial_light")
+texture_scale = 1.15
+
+[node name="LightR201Spill" type="PointLight2D" parent="Lighting/Lights"]
+position = Vector2(263, 445)
+enabled = false
+color = Color(1, 0.80, 0.48, 1)
 energy = 0.0
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.15

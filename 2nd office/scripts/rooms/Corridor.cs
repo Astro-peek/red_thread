@@ -48,15 +48,21 @@ public partial class Corridor : Node2D
 
 	private Node2D _doorHinge;
 	private AnimatedSprite2D _doorAnim;
+	private AnimatedSprite2D _doorR101Anim;
+	private AnimatedSprite2D _doorR201Anim;
 	private AnimatedSprite2D _doorR301Anim;
 	private AnimatedSprite2D _doorR302Anim;
 	private AnimatedSprite2D _doorLobbyAnim;
 	private CollisionShape2D _doorR104Blocker;
 	private Marker2D _spawnFromDirector;
+	private Marker2D _spawnFromEvidence;
+	private Marker2D _spawnFromBriefing;
 	private Marker2D _spawnFromInterrogation;
 	private Marker2D _spawnFromObservation;
 	private Marker2D _spawnLobbyCenter;
 	private PointLight2D _keypadLight;
+	private PointLight2D _r101SpillLight;
+	private PointLight2D _r201SpillLight;
 	private PointLight2D _r104SpillLight;
 	private PointLight2D _r301SpillLight;
 	private PointLight2D _r302SpillLight;
@@ -69,15 +75,21 @@ public partial class Corridor : Node2D
 	{
 		_doorHinge = GetNodeOrNull<Node2D>("WallFixtures/DoorR104Hinge");
 		_doorAnim = GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR104Hinge/DoorR104Anim");
+		_doorR101Anim = GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR101Hinge/DoorR101Anim");
+		_doorR201Anim = GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR201Hinge/DoorR201Anim");
 		_doorR301Anim = GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR301Hinge/DoorR301Anim");
 		_doorR302Anim = GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR302Hinge/DoorR302Anim");
 		_doorLobbyAnim = GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorLobbyGlassAnim");
 		_doorR104Blocker = GetNodeOrNull<CollisionShape2D>("Collisions/DoorR104Blocker/Shape");
 		_spawnFromDirector = GetNodeOrNull<Marker2D>("SpawnFromDirector");
+		_spawnFromEvidence = GetNodeOrNull<Marker2D>("SpawnFromEvidence");
+		_spawnFromBriefing = GetNodeOrNull<Marker2D>("SpawnFromBriefing");
 		_spawnFromInterrogation = GetNodeOrNull<Marker2D>("SpawnFromInterrogation");
 		_spawnFromObservation = GetNodeOrNull<Marker2D>("SpawnFromObservation");
 		_spawnLobbyCenter = GetNodeOrNull<Marker2D>("SpawnLobbyCenter");
 		_keypadLight = GetNodeOrNull<PointLight2D>("Lighting/Lights/LightKeypadR104");
+		_r101SpillLight = GetNodeOrNull<PointLight2D>("Lighting/Lights/LightR101Spill");
+		_r201SpillLight = GetNodeOrNull<PointLight2D>("Lighting/Lights/LightR201Spill");
 		_r104SpillLight = GetNodeOrNull<PointLight2D>("Lighting/Lights/LightR104Spill");
 		_r301SpillLight = GetNodeOrNull<PointLight2D>("Lighting/Lights/LightR301Spill");
 		_r302SpillLight = GetNodeOrNull<PointLight2D>("Lighting/Lights/LightR302Spill");
@@ -97,12 +109,16 @@ public partial class Corridor : Node2D
 			_doorAnim.Play("closed");
 			_doorAnim.AnimationFinished += OnDoorAnimationFinished;
 		}
+		_doorR101Anim?.Play("closed");
+		_doorR201Anim?.Play("closed");
 		_doorR301Anim?.Play("closed");
 		_doorR302Anim?.Play("closed");
 		_doorLobbyAnim?.Play("closed");
 		GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR102Hinge2/DoorR102Anim")?.Play("closed");
 		GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorR103Hinge/DoorR103Anim")?.Play("closed");
 
+		if (_r101SpillLight != null) { _r101SpillLight.Enabled = false; _r101SpillLight.Energy = 0.0f; }
+		if (_r201SpillLight != null) { _r201SpillLight.Enabled = false; _r201SpillLight.Energy = 0.0f; }
 		if (_r104SpillLight != null) { _r104SpillLight.Enabled = false; _r104SpillLight.Energy = 0.0f; }
 		if (_r301SpillLight != null) { _r301SpillLight.Enabled = false; _r301SpillLight.Energy = 0.0f; }
 		if (_r302SpillLight != null) { _r302SpillLight.Enabled = false; _r302SpillLight.Energy = 0.0f; }
@@ -112,7 +128,17 @@ public partial class Corridor : Node2D
 			_arnav.ActionTriggered += OnArnavActionTriggered;
 			RoomTransition rt = GetNodeOrNull<RoomTransition>("/root/RoomTransition");
 			string incomingSpawn = rt != null ? rt.ConsumeSpawnId() : "";
-			if (incomingSpawn == "from_interrogation" && _spawnFromInterrogation != null)
+			if (incomingSpawn == "from_evidence" && _spawnFromEvidence != null)
+			{
+				_arnav.GlobalPosition = _spawnFromEvidence.GlobalPosition;
+				_arnav.FacingDir = "down";
+			}
+			else if (incomingSpawn == "from_briefing" && _spawnFromBriefing != null)
+			{
+				_arnav.GlobalPosition = _spawnFromBriefing.GlobalPosition;
+				_arnav.FacingDir = "up";
+			}
+			else if (incomingSpawn == "from_interrogation" && _spawnFromInterrogation != null)
 			{
 				_arnav.GlobalPosition = _spawnFromInterrogation.GlobalPosition;
 				_arnav.FacingDir = "up";
@@ -428,6 +454,8 @@ public partial class Corridor : Node2D
 
 	private string ContextualVerb(OfficeInteractable ia) => ia.object_id switch
 	{
+		"door_evidence_r101" => "Enter Evidence Room (R-101)",
+		"door_briefing_r201" => "Enter Briefing Room (R-201)",
 		"door_director_office" => DoorR104Locked ? "Door Locked (R-104)" : "Enter Director's Office (R-104)",
 		"door_interrogation_r301" => "Enter Interrogation Room (R-301)",
 		"door_observation_r302" => "Enter Observation Room (R-302)",
@@ -522,10 +550,13 @@ public partial class Corridor : Node2D
 					_ = EnterSouthRoomSequence(_doorLobbyAnim, null, _spawnLobbyCenter, "res://scenes/lobby.tscn");
 				break;
 
-			case "door_evidence_r101": 
-			PlaySubtlePulse();
-			result["locked_wing"] = true;
-			break;
+			case "door_evidence_r101":
+				result["entering_evidence"] = true;
+				if (DisplayServer.GetName() == "headless")
+					_doorR101Anim?.Play("open");
+				else
+					_ = EnterNorthRoomSequence(_doorR101Anim, _r101SpillLight, _spawnFromEvidence, "res://scenes/evidence_room.tscn");
+				break;
 			case "door_forensics_r102":
 				result["entering_forensics"] = true;
 				if (DisplayServer.GetName() == "headless")
@@ -551,13 +582,42 @@ public partial class Corridor : Node2D
 				break;
 
 			case "door_briefing_r201":
-				PlaySubtlePulse();
-				result["locked_wing"] = true;
+				result["entering_briefing"] = true;
+				if (DisplayServer.GetName() == "headless")
+					_doorR201Anim?.Play("open");
+				else
+					_ = EnterSouthRoomSequence(_doorR201Anim, _r201SpillLight, _spawnFromBriefing, "res://scenes/briefing_room.tscn");
 				break;
 		}
 
 		EmitSignal(SignalName.InteractionPerformed, ia.object_id, result);
 		return result;
+	}
+
+	private async Task EnterNorthRoomSequence(AnimatedSprite2D anim, PointLight2D spill, Marker2D spawnM, string scenePath)
+	{
+		if (_enteringRoom)
+			return;
+		_enteringRoom = true;
+		anim?.Play("opening");
+		if (spill != null)
+		{
+			spill.Enabled = true;
+			Tween twl = CreateTween();
+			twl.TweenProperty(spill, "energy", 0.30f, 0.32);
+		}
+		await ToSignal(GetTree().CreateTimer(0.38), SceneTreeTimer.SignalName.Timeout);
+		if (_arnav != null && spawnM != null)
+		{
+			Tween tw = CreateTween();
+			tw.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+			tw.TweenProperty(_arnav, "global_position", spawnM.GlobalPosition + new Vector2(0, -18), 0.24);
+			_arnav.FacingDir = "up";
+			_arnav.PlayWalk("up");
+			await ToSignal(tw, Tween.SignalName.Finished);
+		}
+		RoomTransition rt = GetNodeOrNull<RoomTransition>("/root/RoomTransition");
+		rt?.TransitionTo(scenePath, "from_corridor", _arnav != null && _arnav.HoldingDossier);
 	}
 
 	private async Task EnterSouthRoomSequence(AnimatedSprite2D anim, PointLight2D spill, Marker2D spawnM, string scenePath)
