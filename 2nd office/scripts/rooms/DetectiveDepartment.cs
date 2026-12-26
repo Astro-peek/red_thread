@@ -14,6 +14,7 @@ public partial class DetectiveDepartment : Node2D
     private bool _promptVisibleState;
 
     private CibWorkstation _workstation;
+    private CibWorkstation _leadsMountedOn;
     private WorkstationState _wsState;
     private bool _suppressAutoOpenOnSit;
 
@@ -407,6 +408,27 @@ public partial class DetectiveDepartment : Node2D
                 _wsState.WorkstationMinimized = false;
         }
     }
+    private void LoadLeadsUI()
+{
+    if (_leadsMountedOn == _workstation)
+        return;
+
+    var scene = ResourceLoader.Load<PackedScene>(
+        "res://scenes/ui/leads_objective_overview.tscn"
+    );
+
+    if (scene == null)
+    {
+        GD.PushError("Leads UI scene not found");
+        return;
+    }
+
+    Control leadsView = scene.Instantiate<Control>();
+
+    _workstation.MountCustomLeadsView(leadsView);
+
+    _leadsMountedOn = _workstation;
+}
 
     public void OpenWorkstation(bool openCibImmediately = false, int? forcedTab = null)
     {
@@ -417,6 +439,7 @@ public partial class DetectiveDepartment : Node2D
         _player.Velocity = Vector2.Zero;
         if (_promptPill != null)
             _promptPill.Visible = false;
+            LoadLeadsUI();
         _workstation.OpenWorkstation(openCibImmediately, forcedTab);
     }
 
