@@ -253,7 +253,7 @@ public partial class ForensicsLab : Node2D
         if (_dynamicCam != null && !_fullRoomMode && _demoPose != "full_room_no_player")
         {
             _dynamicCam.Paused = false;
-            _dynamicCam.CloseupActive = _zoomed;
+            _zoomed = _dynamicCam.CloseupActive;
             _dynamicCam.Update((float)delta, GetViewportRect().Size);
         }
         else
@@ -298,8 +298,8 @@ public partial class ForensicsLab : Node2D
         }
         if (_dynamicCam != null)
         {
-            _dynamicCam.CloseupActive = _zoomed;
             _dynamicCam.Snap(GetViewportRect().Size);
+            _zoomed = _dynamicCam.CloseupActive;
         }
     }
 
@@ -308,9 +308,17 @@ public partial class ForensicsLab : Node2D
         if (_leaving || _player == null)
             return;
 
+        if (_dynamicCam != null && _dynamicCam.HandleZoomInput(e, GetViewportRect().Size))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (e.IsActionPressed("toggle_camera"))
         {
             _zoomed = !_zoomed;
+            if (_dynamicCam != null)
+                _dynamicCam.CloseupActive = _zoomed;
         }
         else if (e.IsActionPressed("interact") && NearDoor() && !_player.IsBusyTransition())
         {

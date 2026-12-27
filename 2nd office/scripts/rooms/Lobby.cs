@@ -323,6 +323,11 @@ public partial class Lobby : Node2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (_dynamicCam != null && _dynamicCam.HandleZoomInput(@event, GetViewportRect().Size))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (@event.IsActionPressed("toggle_camera"))
         {
             SetCloseupCamera(!CloseupCameraActive);
@@ -380,9 +385,10 @@ public partial class Lobby : Node2D
         }
         else if (!_leaving && !_arnav.IsBusyTransition())
         {
-            OfficeInteractable target = _hoveredInteractable ?? _arnav.NearestTarget;
-            if (target != null)
-                txt = $"Press E to {ContextualVerb(target)}";
+            if (_arnav.NearestTarget != null)
+                txt = $"Press E to {ContextualVerb(_arnav.NearestTarget)}";
+            else if (_hoveredInteractable != null)
+                txt = $"Click to {ContextualVerb(_hoveredInteractable)}";
         }
 
         bool wantShow = !string.IsNullOrEmpty(txt);

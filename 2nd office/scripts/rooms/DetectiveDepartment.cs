@@ -539,7 +539,7 @@ public partial class DetectiveDepartment : Node2D
         if (_dynamicCam != null && !_fullRoomMode && _demoPose != "full_room_no_player")
         {
             _dynamicCam.Paused = false;
-            _dynamicCam.CloseupActive = _closeUp;
+            _closeUp = _dynamicCam.CloseupActive;
             _dynamicCam.Update((float)delta, GetViewportRect().Size);
         }
         else
@@ -584,8 +584,8 @@ public partial class DetectiveDepartment : Node2D
         }
         if (_dynamicCam != null)
         {
-            _dynamicCam.CloseupActive = _closeUp;
             _dynamicCam.Snap(GetViewportRect().Size);
+            _closeUp = _dynamicCam.CloseupActive;
         }
     }
 
@@ -594,6 +594,12 @@ public partial class DetectiveDepartment : Node2D
         if (_leaving || _player == null || (_workstation != null && _workstation.IsOpen))
             return;
 
+        if (_dynamicCam != null && _dynamicCam.HandleZoomInput(e, GetViewportRect().Size))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (e is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.C && _player.IsSeated() && _player.ActiveSeat?.object_id == "seat_chief_chair")
         {
             OpenWorkstation();
@@ -601,6 +607,8 @@ public partial class DetectiveDepartment : Node2D
         else if (e.IsActionPressed("toggle_camera"))
         {
             _closeUp = !_closeUp;
+            if (_dynamicCam != null)
+                _dynamicCam.CloseupActive = _closeUp;
         }
         else if (e.IsActionPressed("interact") && !_player.IsSeated() && _player.NearestTarget == null && AtDoor() && !_player.IsBusyTransition())
         {

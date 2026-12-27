@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/BriefingRoom.cs" id="script_briefing"]
 [ext_resource type="Script" path="res://scripts/core/OfficeInteractable.cs" id="script_interactable"]
@@ -20,7 +20,6 @@
 [ext_resource type="SpriteFrames" path="res://resources/briefing_door_frames.tres" id="frames_door_briefing"]
 [ext_resource type="Texture2D" path="res://assets/rooms/briefing/sprites/door_briefing_frame.png" id="tex_door_briefing_frame"]
 [ext_resource type="Texture2D" path="res://assets/rooms/briefing/sprites/door_briefing_recess.png" id="tex_door_briefing_recess"]
-[ext_resource type="Texture2D" path="res://assets/rooms/briefing/sprites/door_north.png" id="tex_door_north"]
 [ext_resource type="Texture2D" path="res://assets/rooms/briefing/sprites/fire_ext.png" id="tex_fire_ext"]
 [ext_resource type="Texture2D" path="res://assets/rooms/briefing/sprites/flag.png" id="tex_flag"]
 [ext_resource type="Texture2D" path="res://assets/rooms/briefing/sprites/lamp_wall.png" id="tex_lamp_wall"]

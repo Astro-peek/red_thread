@@ -279,6 +279,11 @@ public partial class EvidenceRoom : Node2D
         }
         if (_archiveView != null && _archiveView.IsOpen)
             return;
+        if (_dynamicCam != null && _dynamicCam.HandleZoomInput(@event, GetViewportRect().Size))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (@event.IsActionPressed("toggle_camera"))
         {
             SetCloseupCamera(!CloseupCameraActive);
@@ -331,9 +336,10 @@ public partial class EvidenceRoom : Node2D
         string txt = "";
         if (!_leaving && (_archiveView == null || !_archiveView.IsOpen) && !_arnav.IsBusyTransition())
         {
-            OfficeInteractable target = _hoveredInteractable ?? _arnav.NearestTarget;
-            if (target != null)
-                txt = $"Press E to {ContextualVerb(target)}";
+            if (_arnav.NearestTarget != null)
+                txt = $"Press E to {ContextualVerb(_arnav.NearestTarget)}";
+            else if (_hoveredInteractable != null)
+                txt = $"Click to {ContextualVerb(_hoveredInteractable)}";
         }
 
         bool wantShow = !string.IsNullOrEmpty(txt);

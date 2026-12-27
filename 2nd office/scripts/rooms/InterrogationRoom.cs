@@ -232,6 +232,11 @@ public partial class InterrogationRoom : Node2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (_dynamicCam != null && _dynamicCam.HandleZoomInput(@event, GetViewportRect().Size))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (@event.IsActionPressed("toggle_camera"))
         {
             SetCloseupCamera(!CloseupCameraActive);
