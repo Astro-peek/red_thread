@@ -1485,91 +1485,91 @@ shape = SubResource("Rect_IA_CabinetSmall")
 z_index = 10
 
 [node name="AmbientModulate" type="CanvasModulate" parent="Lighting" unique_id=577779927]
-color = Color(0.945, 0.945, 0.97, 1)
+color = Color(0.79, 0.76, 0.74, 1)
 
 [node name="Lights" type="Node2D" parent="Lighting" unique_id=1417372692]
 
 [node name="LightWallLeft" type="PointLight2D" parent="Lighting/Lights" unique_id=558193036]
 position = Vector2(56, 332)
 color = Color(1, 0.74, 0.36, 1)
-energy = 0.16
+energy = 0.26
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.25
 
 [node name="LightWallTopLeft" type="PointLight2D" parent="Lighting/Lights" unique_id=1130565791]
 position = Vector2(382, 72)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.18
+energy = 0.28
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightWallTopCenter" type="PointLight2D" parent="Lighting/Lights" unique_id=2086936681]
 position = Vector2(571, 62)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.7
 
 [node name="LightWallTopRight" type="PointLight2D" parent="Lighting/Lights" unique_id=394527865]
 position = Vector2(817, 72)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.18
+energy = 0.28
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightWallBottomLeft" type="PointLight2D" parent="Lighting/Lights" unique_id=926236766]
 position = Vector2(271, 756)
 color = Color(1, 0.72, 0.34, 1)
-energy = 0.18
+energy = 0.28
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightWallBottomRight" type="PointLight2D" parent="Lighting/Lights" unique_id=519233122]
 position = Vector2(845, 756)
 color = Color(1, 0.72, 0.34, 1)
-energy = 0.18
+energy = 0.28
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightFloorLamp" type="PointLight2D" parent="Lighting/Lights" unique_id=588268904]
 position = Vector2(207, 294)
 color = Color(1, 0.8, 0.45, 1)
-energy = 0.24
+energy = 0.34
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.65
 
 [node name="LightBankerLamp" type="PointLight2D" parent="Lighting/Lights" unique_id=450589535]
 position = Vector2(572, 244)
 color = Color(0.9, 0.95, 0.54, 1)
-energy = 0.22
+energy = 0.34
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.25
 
 [node name="LightTableLamp" type="PointLight2D" parent="Lighting/Lights" unique_id=646139473]
 position = Vector2(836, 472)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.24
+energy = 0.34
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.55
 
 [node name="LightSunUpper" type="PointLight2D" parent="Lighting/Lights" unique_id=1352605691]
 position = Vector2(928, 345)
 color = Color(1, 0.86, 0.62, 1)
-energy = 0.14
+energy = 0.22
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightSunLower" type="PointLight2D" parent="Lighting/Lights" unique_id=1309191685]
 position = Vector2(928, 515)
 color = Color(1, 0.86, 0.62, 1)
-energy = 0.14
+energy = 0.22
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightKeypadStatus" type="PointLight2D" parent="Lighting/Lights" unique_id=101562427]
 position = Vector2(617, 756)
 color = Color(0.32, 1, 0.46, 1)
-energy = 0.22
+energy = 0.28
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 0.22
 

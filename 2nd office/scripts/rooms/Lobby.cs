@@ -19,7 +19,7 @@ public partial class Lobby : Node2D
     private const float LOBBY_H = 1024.0f;
     private const float VIEWPORT_W = 1114.0f;
     private const float VIEWPORT_H = 835.0f;
-    private const float DEFAULT_ZOOM = 0.95f;
+    private const float DEFAULT_ZOOM = 1.04f;
     private const float CLOSEUP_ZOOM = 1.38f;
 
     public DoorState CurrentDoorState { get; private set; } = DoorState.CLOSED_IDLE;
@@ -50,6 +50,7 @@ public partial class Lobby : Node2D
     private PointLight2D _doorSpillLight;
     private ArnavController _arnav;
     private Camera2D _sceneCamera;
+    private DynamicRoomCamera _dynamicCam;
     private PanelContainer _promptPill;
     private Label _promptLabel;
 
@@ -121,8 +122,23 @@ public partial class Lobby : Node2D
             }
         }
 
+        _dynamicCam = new DynamicRoomCamera
+        {
+            Camera = _sceneCamera,
+            Target = _arnav,
+            RoomRect = new Rect2(0, 0, LOBBY_W, LOBBY_H),
+            BaseZoom = DEFAULT_ZOOM,
+            SitZoom = 1.24f,
+            CloseupZoom = CLOSEUP_ZOOM,
+            LookAheadWalkDist = 60.0f,
+            LookAheadIdleDist = 18.0f,
+            LookAheadSitDist = 38.0f,
+            VerticalBias = -16.0f,
+        };
         SnapCamera();
         ParseCliArgs();
+        if (_fullRoomMode || _demoPose == "full_room_no_player")
+            _dynamicCam.Paused = true;
         if (_fullRoomMode || !string.IsNullOrEmpty(_demoPose))
         {
             _demoPoseReady = false;
@@ -266,6 +282,11 @@ public partial class Lobby : Node2D
 
     private void SnapCamera()
     {
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.Snap(new Vector2(VIEWPORT_W, VIEWPORT_H));
+            return;
+        }
         if (_sceneCamera == null)
             return;
         float z = CloseupCameraActive ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
@@ -275,6 +296,11 @@ public partial class Lobby : Node2D
 
     private void UpdateCameraFollow(float delta)
     {
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.Update(delta, GetViewportRect().Size);
+            return;
+        }
         if (_sceneCamera == null || _arnav == null)
             return;
         Vector2 target = ClampedCam(_arnav.GlobalPosition + new Vector2(0, -10), _sceneCamera.Zoom.X);
@@ -284,22 +310,15 @@ public partial class Lobby : Node2D
     public void SetCloseupCamera(bool active, bool instant = false)
     {
         CloseupCameraActive = active;
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.SetCloseup(active, instant, GetViewportRect().Size);
+            return;
+        }
         if (_sceneCamera == null)
             return;
         float z = active ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
-        Vector2 tpos = ClampedCam(_arnav != null ? _arnav.GlobalPosition + new Vector2(0, -10) : new Vector2(LOBBY_W * 0.5f, LOBBY_H * 0.5f), z);
-        if (instant)
-        {
-            _sceneCamera.Zoom = new Vector2(z, z);
-            _sceneCamera.GlobalPosition = tpos;
-            return;
-        }
-        if (_camTween != null && _camTween.IsRunning())
-            _camTween.Kill();
-        _camTween = CreateTween().SetParallel(true);
-        _camTween.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-        _camTween.TweenProperty(_sceneCamera, "zoom", new Vector2(z, z), 0.34);
-        _camTween.TweenProperty(_sceneCamera, "global_position", tpos, 0.34);
+        _sceneCamera.Zoom = new Vector2(z, z);
     }
 
     public override void _UnhandledInput(InputEvent @event)

@@ -737,7 +737,7 @@ script = ExtResource("script_interactable")
 object_id = "door_forensics_r102"
 display_name = "Forensics Lab (R-102)"
 interaction_kind = 1
-prompt_verb = "Check Forensics Lab (R-102)"
+prompt_verb = "Enter Forensics Lab (R-102)"
 approach_point = Vector2(693, 290)
 entry_point = Vector2(693, 290)
 exit_point = Vector2(693, 290)
@@ -755,7 +755,7 @@ script = ExtResource("script_interactable")
 object_id = "door_detectives_r103"
 display_name = "Detectives Dept. (R-103)"
 interaction_kind = 1
-prompt_verb = "Check Detectives Dept. (R-103)"
+prompt_verb = "Enter Detectives Dept. (R-103)"
 approach_point = Vector2(1306, 290)
 entry_point = Vector2(1306, 290)
 exit_point = Vector2(1306, 290)
@@ -927,83 +927,84 @@ shape = SubResource("Rect_IA_Ext")
 z_index = 10
 
 [node name="AmbientModulate" type="CanvasModulate" parent="Lighting" unique_id=853685371]
+color = Color(0.79, 0.77, 0.76, 1)
 
 [node name="Lights" type="Node2D" parent="Lighting" unique_id=1854557091]
 
 [node name="LightLampDoor_1" type="PointLight2D" parent="Lighting/Lights" unique_id=1007887461]
 position = Vector2(265, 157)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.35
 
 [node name="LightLampDoor_2" type="PointLight2D" parent="Lighting/Lights" unique_id=1647738067]
 position = Vector2(693, 157)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.35
 
 [node name="LightLampDoor_3" type="PointLight2D" parent="Lighting/Lights" unique_id=2068105198]
 position = Vector2(1306, 157)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.35
 
 [node name="LightLampDoor_4" type="PointLight2D" parent="Lighting/Lights" unique_id=715637890]
 position = Vector2(1726, 157)
 color = Color(1, 0.78, 0.42, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.35
 
 [node name="LightSconce_1" type="PointLight2D" parent="Lighting/Lights" unique_id=1003158948]
 position = Vector2(157.5, 481.5)
 color = Color(1, 0.74, 0.36, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.05
 
 [node name="LightSconce_2" type="PointLight2D" parent="Lighting/Lights" unique_id=808318827]
 position = Vector2(609.5, 481.5)
 color = Color(1, 0.74, 0.36, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.05
 
 [node name="LightSconce_3" type="PointLight2D" parent="Lighting/Lights" unique_id=488696357]
 position = Vector2(974.5, 481.5)
 color = Color(1, 0.74, 0.36, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.05
 
 [node name="LightSconce_4" type="PointLight2D" parent="Lighting/Lights" unique_id=1481046284]
 position = Vector2(1176.5, 481.5)
 color = Color(1, 0.74, 0.36, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.05
 
 [node name="LightSconce_5" type="PointLight2D" parent="Lighting/Lights" unique_id=347004971]
 position = Vector2(1650.5, 481.5)
 color = Color(1, 0.74, 0.36, 1)
-energy = 0.22
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.05
 
 [node name="LightDoorGlass" type="PointLight2D" parent="Lighting/Lights" unique_id=436526605]
 position = Vector2(700, 481.5)
 color = Color(0.38, 0.72, 1, 1)
-energy = 0.24
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightKeypadR104" type="PointLight2D" parent="Lighting/Lights" unique_id=237661583]
 position = Vector2(1774.5, 224.5)
 color = Color(0.32, 1, 0.46, 1)
-energy = 0.18
+energy = 0.24
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 0.22
 

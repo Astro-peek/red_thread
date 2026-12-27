@@ -23,7 +23,7 @@ public partial class Corridor : Node2D
 	private const float CORRIDOR_H = 667.0f;
 	private const float VIEWPORT_W = 1114.0f;
 	private const float VIEWPORT_H = 835.0f;
-	private const float DEFAULT_ZOOM = 1.252f;
+	private const float DEFAULT_ZOOM = 1.30f;
 	private const float CLOSEUP_ZOOM = 1.58f;
 
 	public bool DoorR104Locked { get; private set; } = false;
@@ -68,6 +68,7 @@ public partial class Corridor : Node2D
 	private PointLight2D _r302SpillLight;
 	private ArnavController _arnav;
 	private Camera2D _sceneCamera;
+	private DynamicRoomCamera _dynamicCam;
 	private PanelContainer _promptPill;
 	private Label _promptLabel;
 
@@ -199,8 +200,23 @@ public partial class Corridor : Node2D
 
 		DoorR104Locked = GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.GetRoomFlag("door_r104_locked", DoorR104Locked) ?? DoorR104Locked;
 		UpdateKeypadVisual();
+		_dynamicCam = new DynamicRoomCamera
+		{
+			Camera = _sceneCamera,
+			Target = _arnav,
+			RoomRect = new Rect2(0, 0, CORRIDOR_W, CORRIDOR_H),
+			BaseZoom = DEFAULT_ZOOM,
+			SitZoom = 1.42f,
+			CloseupZoom = CLOSEUP_ZOOM,
+			LookAheadWalkDist = 64.0f,
+			LookAheadIdleDist = 20.0f,
+			LookAheadSitDist = 36.0f,
+			VerticalBias = -14.0f,
+		};
 		SnapCameraToPlayer();
 		ParseCliArgs();
+		if (_fullCorridorMode || _demoPose == "full_room_no_player")
+			_dynamicCam.Paused = true;
 		if (_fullCorridorMode || !string.IsNullOrEmpty(_demoPose))
 		{
 			_demoPoseReady = false;
@@ -342,6 +358,11 @@ public partial class Corridor : Node2D
 
 	private void SnapCameraToPlayer()
 	{
+		if (_dynamicCam != null)
+		{
+			_dynamicCam.Snap(new Vector2(VIEWPORT_W, VIEWPORT_H));
+			return;
+		}
 		if (_sceneCamera == null || _arnav == null)
 			return;
 		float z = CloseupCameraActive ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
@@ -351,6 +372,11 @@ public partial class Corridor : Node2D
 
 	private void UpdateCameraFollow(float delta)
 	{
+		if (_dynamicCam != null)
+		{
+			_dynamicCam.Update(delta, GetViewportRect().Size);
+			return;
+		}
 		if (_sceneCamera == null || _arnav == null)
 			return;
 		float z = _sceneCamera.Zoom.X;
@@ -361,23 +387,15 @@ public partial class Corridor : Node2D
 	public void SetCloseupCamera(bool active, bool instant = false)
 	{
 		CloseupCameraActive = active;
+		if (_dynamicCam != null)
+		{
+			_dynamicCam.SetCloseup(active, instant, GetViewportRect().Size);
+			return;
+		}
 		if (_sceneCamera == null)
 			return;
 		float z = active ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
-		var targetZoom = new Vector2(z, z);
-		Vector2 targetPos = _arnav != null ? ClampedCameraTarget(_arnav.GlobalPosition + new Vector2(0, -10), z) : new Vector2(CORRIDOR_W * 0.5f, CORRIDOR_H * 0.5f);
-		if (instant)
-		{
-			_sceneCamera.Zoom = targetZoom;
-			_sceneCamera.GlobalPosition = targetPos;
-			return;
-		}
-		if (_camTween != null && _camTween.IsRunning())
-			_camTween.Kill();
-		_camTween = CreateTween().SetParallel(true);
-		_camTween.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-		_camTween.TweenProperty(_sceneCamera, "zoom", targetZoom, 0.34);
-		_camTween.TweenProperty(_sceneCamera, "global_position", targetPos, 0.34);
+		_sceneCamera.Zoom = new Vector2(z, z);
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -609,6 +627,9 @@ public partial class Corridor : Node2D
 		await ToSignal(GetTree().CreateTimer(0.38), SceneTreeTimer.SignalName.Timeout);
 		if (_arnav != null && spawnM != null)
 		{
+			_arnav.SetPhysicsProcess(false);
+			_arnav.SetProcessUnhandledInput(false);
+			_arnav.Velocity = Vector2.Zero;
 			Tween tw = CreateTween();
 			tw.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
 			tw.TweenProperty(_arnav, "global_position", spawnM.GlobalPosition + new Vector2(0, -18), 0.24);
@@ -635,6 +656,9 @@ public partial class Corridor : Node2D
 		await ToSignal(GetTree().CreateTimer(0.38), SceneTreeTimer.SignalName.Timeout);
 		if (_arnav != null && spawnM != null)
 		{
+			_arnav.SetPhysicsProcess(false);
+			_arnav.SetProcessUnhandledInput(false);
+			_arnav.Velocity = Vector2.Zero;
 			Tween tw = CreateTween();
 			tw.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
 			tw.TweenProperty(_arnav, "global_position", spawnM.GlobalPosition + new Vector2(0, 16), 0.24);

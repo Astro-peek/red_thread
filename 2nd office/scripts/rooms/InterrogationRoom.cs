@@ -14,8 +14,8 @@ public partial class InterrogationRoom : Node2D
     private const float ROOM_H = 724.0f;
     private const float VIEWPORT_W = 1114.0f;
     private const float VIEWPORT_H = 835.0f;
-    private const float DEFAULT_ZOOM = 1.12f;
-    private const float CLOSEUP_ZOOM = 1.52f;
+    private const float DEFAULT_ZOOM = 1.24f;
+    private const float CLOSEUP_ZOOM = 1.54f;
 
     public DoorState CurrentDoorState { get; private set; } = DoorState.CLOSED_IDLE;
     public bool DoorOpen { get; private set; } = false;
@@ -41,6 +41,7 @@ public partial class InterrogationRoom : Node2D
     private PointLight2D _doorSpillLight;
     private ArnavController _arnav;
     private Camera2D _sceneCamera;
+    private DynamicRoomCamera _dynamicCam;
 
     public override void _Ready()
     {
@@ -87,8 +88,23 @@ public partial class InterrogationRoom : Node2D
         if (_corridorExitTrigger != null)
             _corridorExitTrigger.BodyEntered += OnExitTriggerEntered;
 
+        _dynamicCam = new DynamicRoomCamera
+        {
+            Camera = _sceneCamera,
+            Target = _arnav,
+            RoomRect = new Rect2(0, 0, ROOM_W, ROOM_H),
+            BaseZoom = DEFAULT_ZOOM,
+            SitZoom = 1.38f,
+            CloseupZoom = CLOSEUP_ZOOM,
+            LookAheadWalkDist = 42.0f,
+            LookAheadIdleDist = 14.0f,
+            LookAheadSitDist = 30.0f,
+            VerticalBias = -18.0f,
+        };
         SnapCamera();
         ParseCliArgs();
+        if (_fullRoomMode || _demoPose == "full_room_no_player")
+            _dynamicCam.Paused = true;
         if (_fullRoomMode || !string.IsNullOrEmpty(_demoPose))
         {
             _demoPoseReady = false;
@@ -155,11 +171,8 @@ public partial class InterrogationRoom : Node2D
 
     public override async void _Process(double delta)
     {
-        if (!_fullRoomMode && _demoPose != "full_room_no_player" && CloseupCameraActive && _arnav != null)
-        {
-            Vector2 target = ClampedCam(_arnav.GlobalPosition + new Vector2(0, -16), _sceneCamera.Zoom.X);
-            _sceneCamera.GlobalPosition = _sceneCamera.GlobalPosition.Lerp(target, Mathf.Min(1.0f, (float)delta * 7.5f));
-        }
+        if (!_fullRoomMode && _demoPose != "full_room_no_player" && _dynamicCam != null)
+            _dynamicCam.Update((float)delta, GetViewportRect().Size);
 
         if ((!string.IsNullOrEmpty(_capturePath) || _quitAfterFrames > 0) && _demoPoseReady)
         {
@@ -191,6 +204,11 @@ public partial class InterrogationRoom : Node2D
 
     private void SnapCamera()
     {
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.Snap(new Vector2(VIEWPORT_W, VIEWPORT_H));
+            return;
+        }
         if (_sceneCamera == null)
             return;
         float z = CloseupCameraActive ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
@@ -201,22 +219,15 @@ public partial class InterrogationRoom : Node2D
     public void SetCloseupCamera(bool active, bool instant = false)
     {
         CloseupCameraActive = active;
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.SetCloseup(active, instant, GetViewportRect().Size);
+            return;
+        }
         if (_sceneCamera == null)
             return;
         float z = active ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
-        Vector2 tpos = ClampedCam((active && _arnav != null) ? _arnav.GlobalPosition + new Vector2(0, -16) : new Vector2(ROOM_W * 0.5f, ROOM_H * 0.5f), z);
-        if (instant)
-        {
-            _sceneCamera.Zoom = new Vector2(z, z);
-            _sceneCamera.GlobalPosition = tpos;
-            return;
-        }
-        if (_camTween != null && _camTween.IsRunning())
-            _camTween.Kill();
-        _camTween = CreateTween().SetParallel(true);
-        _camTween.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-        _camTween.TweenProperty(_sceneCamera, "zoom", new Vector2(z, z), 0.34);
-        _camTween.TweenProperty(_sceneCamera, "global_position", tpos, 0.34);
+        _sceneCamera.Zoom = new Vector2(z, z);
     }
 
     public override void _UnhandledInput(InputEvent @event)

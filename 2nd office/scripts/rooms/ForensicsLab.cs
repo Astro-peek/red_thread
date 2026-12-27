@@ -10,6 +10,7 @@ public partial class ForensicsLab : Node2D
     private AnimatedSprite2D _doorAnim;
     private CollisionShape2D _doorBlocker;
     private Camera2D _camera;
+    private DynamicRoomCamera _dynamicCam;
     private PanelContainer _promptPill;
     private Label _promptLabel;
     private Tween _promptTween;
@@ -59,6 +60,20 @@ public partial class ForensicsLab : Node2D
         }
         _camera.Enabled = true;
         _camera.MakeCurrent();
+
+        _dynamicCam = new DynamicRoomCamera
+        {
+            Camera = _camera,
+            Target = _player,
+            RoomRect = _room,
+            BaseZoom = 1.15f,
+            SitZoom = 1.32f,
+            CloseupZoom = 1.50f,
+            LookAheadWalkDist = 52.0f,
+            LookAheadIdleDist = 18.0f,
+            LookAheadSitDist = 36.0f,
+            VerticalBias = -20.0f,
+        };
 
         _promptPill = GetNodeOrNull<PanelContainer>("HudLayer/PromptPill");
         _promptLabel = GetNodeOrNull<Label>("HudLayer/PromptPill/PromptMargin/PromptLabel");
@@ -235,7 +250,16 @@ public partial class ForensicsLab : Node2D
 
     public override async void _Process(double delta)
     {
-        UpdateView();
+        if (_dynamicCam != null && !_fullRoomMode && _demoPose != "full_room_no_player")
+        {
+            _dynamicCam.Paused = false;
+            _dynamicCam.CloseupActive = _zoomed;
+            _dynamicCam.Update((float)delta, GetViewportRect().Size);
+        }
+        else
+        {
+            UpdateView();
+        }
         UpdateSoftPrompt();
 
         if ((!string.IsNullOrEmpty(_capturePath) || _quitAfterFrames > 0) && _demoPoseReady)
@@ -263,19 +287,20 @@ public partial class ForensicsLab : Node2D
     {
         if (_camera == null || _player == null)
             return;
-        Vector2 view = GetViewportRect().Size;
-        float z = Mathf.Min(view.X / _room.Size.X, view.Y / _room.Size.Y) * (_zoomed ? 1.52f : 1f);
-        if (z <= 0)
+        if (_fullRoomMode || _demoPose == "full_room_no_player")
+        {
+            Vector2 view = GetViewportRect().Size;
+            float z = Mathf.Min(view.X / _room.Size.X, view.Y / _room.Size.Y);
+            if (z > 0)
+                _camera.Zoom = Vector2.One * z;
+            _camera.GlobalPosition = _room.GetCenter();
             return;
-        _camera.Zoom = Vector2.One * z;
-        Vector2 half = view / (2 * z);
-        Vector2 center = _room.GetCenter();
-        Vector2 target = _player.GlobalPosition - new Vector2(0, 30);
-        if (_zoomed && half.X * 2 < _room.Size.X)
-            center.X = Mathf.Clamp(target.X, _room.Position.X + half.X, _room.End.X - half.X);
-        if (_zoomed && half.Y * 2 < _room.Size.Y)
-            center.Y = Mathf.Clamp(target.Y, _room.Position.Y + half.Y, _room.End.Y - half.Y);
-        _camera.GlobalPosition = center;
+        }
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.CloseupActive = _zoomed;
+            _dynamicCam.Snap(GetViewportRect().Size);
+        }
     }
 
     public override void _UnhandledInput(InputEvent e)

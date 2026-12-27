@@ -52,6 +52,7 @@ public partial class DirectorOffice : Node2D
     private PointLight2D _doorwayLight;
     private ArnavController _arnav;
     private Camera2D _sceneCamera;
+    private DynamicRoomCamera _dynamicCam;
     private PanelContainer _promptPill;
     private Label _promptLabel;
 
@@ -149,6 +150,32 @@ public partial class DirectorOffice : Node2D
 
         UpdateKeypadVisual();
         ParseCliArgs();
+        _dynamicCam = new DynamicRoomCamera
+        {
+            Camera = _sceneCamera,
+            Target = _arnav,
+            RoomRect = new Rect2(0, 0, 1114.0f, 835.0f),
+            BaseZoom = 1.15f,
+            SitZoom = 1.32f,
+            CloseupZoom = 1.50f,
+            LookAheadWalkDist = 52.0f,
+            LookAheadIdleDist = 18.0f,
+            LookAheadSitDist = 36.0f,
+            VerticalBias = -20.0f,
+        };
+        if (_demoPose == "full_room_no_player")
+        {
+            _dynamicCam.Paused = true;
+            if (_sceneCamera != null)
+            {
+                _sceneCamera.Zoom = Vector2.One;
+                _sceneCamera.GlobalPosition = new Vector2(557.0f, 417.5f);
+            }
+        }
+        else
+        {
+            _dynamicCam.Snap(GetViewportRect().Size);
+        }
         if (!string.IsNullOrEmpty(_demoPose))
         {
             _demoPoseReady = false;
@@ -347,49 +374,23 @@ public partial class DirectorOffice : Node2D
 
     private void UpdateCameraFollow(float delta)
     {
-        if (_sceneCamera == null || _arnav == null)
+        if (_dynamicCam == null || _demoPose == "full_room_no_player")
             return;
-        if (CloseupCameraActive)
-        {
-            Vector2 targetCam = _arnav.GlobalPosition + new Vector2(0, -26);
-            float halfW = (1114.0f * 0.5f) / _sceneCamera.Zoom.X;
-            float halfH = (835.0f * 0.5f) / _sceneCamera.Zoom.Y;
-            targetCam.X = Mathf.Clamp(targetCam.X, halfW, 1114.0f - halfW);
-            targetCam.Y = Mathf.Clamp(targetCam.Y, halfH, 835.0f - halfH);
-            _sceneCamera.GlobalPosition = _sceneCamera.GlobalPosition.Lerp(targetCam, Mathf.Min(1.0f, delta * 7.5f));
-        }
+        _dynamicCam.Update(delta, GetViewportRect().Size);
     }
 
     public void SetCloseupCamera(bool active, bool instant = false)
     {
         CloseupCameraActive = active;
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.SetCloseup(active, instant, GetViewportRect().Size);
+            return;
+        }
         if (_sceneCamera == null)
             return;
-        Vector2 targetZoom = active ? new Vector2(1.52f, 1.52f) : Vector2.One;
-        Vector2 targetPos = new Vector2(557.0f, 417.5f);
-        if (active && _arnav != null)
-        {
-            targetPos = _arnav.GlobalPosition + new Vector2(0, -26);
-            float hw = (1114.0f * 0.5f) / targetZoom.X;
-            float hh = (835.0f * 0.5f) / targetZoom.Y;
-            targetPos.X = Mathf.Clamp(targetPos.X, hw, 1114.0f - hw);
-            targetPos.Y = Mathf.Clamp(targetPos.Y, hh, 835.0f - hh);
-        }
-
-        if (instant)
-        {
-            _sceneCamera.Zoom = targetZoom;
-            _sceneCamera.GlobalPosition = targetPos;
-            return;
-        }
-
-        if (_camTween != null && _camTween.IsRunning())
-            _camTween.Kill();
-        _camTween = CreateTween().SetParallel(true);
-        _camTween.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-        _camTween.TweenProperty(_sceneCamera, "zoom", targetZoom, 0.36);
-        if (!active)
-            _camTween.TweenProperty(_sceneCamera, "global_position", new Vector2(557.0f, 417.5f), 0.36);
+        Vector2 targetZoom = active ? new Vector2(1.50f, 1.50f) : new Vector2(1.15f, 1.15f);
+        _sceneCamera.Zoom = targetZoom;
     }
 
     public override void _UnhandledInput(InputEvent @event)

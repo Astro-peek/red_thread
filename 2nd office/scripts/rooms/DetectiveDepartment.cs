@@ -8,6 +8,7 @@ public partial class DetectiveDepartment : Node2D
     private AnimatedSprite2D _doorAnim;
     private CollisionShape2D _doorBlocker;
     private Camera2D _camera;
+    private DynamicRoomCamera _dynamicCam;
     private PanelContainer _promptPill;
     private Label _promptLabel;
     private Tween _promptTween;
@@ -68,6 +69,20 @@ public partial class DetectiveDepartment : Node2D
         }
         _camera.Enabled = true;
         _camera.MakeCurrent();
+
+        _dynamicCam = new DynamicRoomCamera
+        {
+            Camera = _camera,
+            Target = _player,
+            RoomRect = new Rect2(Vector2.Zero, _size),
+            BaseZoom = 1.15f,
+            SitZoom = 1.32f,
+            CloseupZoom = 1.50f,
+            LookAheadWalkDist = 52.0f,
+            LookAheadIdleDist = 18.0f,
+            LookAheadSitDist = 36.0f,
+            VerticalBias = -20.0f,
+        };
 
         _promptPill = GetNodeOrNull<PanelContainer>("HudLayer/PromptPill");
         _promptLabel = GetNodeOrNull<Label>("HudLayer/PromptPill/PromptMargin/PromptLabel");
@@ -234,6 +249,8 @@ public partial class DetectiveDepartment : Node2D
             }
         }
         Refresh();
+        if (_dynamicCam != null && !_fullRoomMode && _demoPose != "full_room_no_player")
+            _dynamicCam.Snap(GetViewportRect().Size);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         _demoPoseReady = true;
@@ -519,7 +536,16 @@ public partial class DetectiveDepartment : Node2D
 
     public override async void _Process(double delta)
     {
-        Refresh();
+        if (_dynamicCam != null && !_fullRoomMode && _demoPose != "full_room_no_player")
+        {
+            _dynamicCam.Paused = false;
+            _dynamicCam.CloseupActive = _closeUp;
+            _dynamicCam.Update((float)delta, GetViewportRect().Size);
+        }
+        else
+        {
+            Refresh();
+        }
         UpdateSoftPrompt();
 
         if ((!string.IsNullOrEmpty(_capturePath) || _quitAfterFrames > 0) && _demoPoseReady)
@@ -547,19 +573,20 @@ public partial class DetectiveDepartment : Node2D
     {
         if (_camera == null || _player == null)
             return;
-        Vector2 view = GetViewportRect().Size;
-        float zoom = Mathf.Min(view.X / _size.X, view.Y / _size.Y) * (_closeUp ? 1.52f : 1f);
-        if (zoom <= 0)
+        if (_fullRoomMode || _demoPose == "full_room_no_player")
+        {
+            Vector2 view = GetViewportRect().Size;
+            float zoom = Mathf.Min(view.X / _size.X, view.Y / _size.Y);
+            if (zoom > 0)
+                _camera.Zoom = Vector2.One * zoom;
+            _camera.GlobalPosition = _size / 2;
             return;
-        _camera.Zoom = Vector2.One * zoom;
-        Vector2 half = view / (2 * zoom);
-        Vector2 pos = _size / 2;
-        Vector2 target = _player.GlobalPosition - new Vector2(0, 28);
-        if (_closeUp && half.X < _size.X / 2)
-            pos.X = Mathf.Clamp(target.X, half.X, _size.X - half.X);
-        if (_closeUp && half.Y < _size.Y / 2)
-            pos.Y = Mathf.Clamp(target.Y, half.Y, _size.Y - half.Y);
-        _camera.GlobalPosition = pos;
+        }
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.CloseupActive = _closeUp;
+            _dynamicCam.Snap(GetViewportRect().Size);
+        }
     }
 
     public override void _UnhandledInput(InputEvent e)

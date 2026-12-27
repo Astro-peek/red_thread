@@ -19,7 +19,6 @@
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/barrier_right.png" id="tex_barrier_right"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/barrier_scan.png" id="tex_barrier_scan"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/booth_reception.png" id="tex_booth_reception"]
-[ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/cabinet_frame.png" id="tex_cabinet_frame"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/cctv_left.png" id="tex_cctv_left"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/cctv_right.png" id="tex_cctv_right"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/desk_security.png" id="tex_desk_security"]
@@ -27,8 +26,6 @@
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/kiosk_map.png" id="tex_kiosk_map"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/lamp_top.png" id="tex_lamp_top"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/lamp_top_small.png" id="tex_lamp_top_small"]
-[ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/photo_officers.png" id="tex_photo_officers"]
-[ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/picture_building.png" id="tex_picture_building"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/plant_low_left.png" id="tex_plant_low_left"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/plant_low_right.png" id="tex_plant_low_right"]
 [ext_resource type="Texture2D" path="res://assets/rooms/lobby/sprites/plant_mid_right.png" id="tex_plant_mid_right"]
@@ -78,7 +75,7 @@ size = Vector2(120, 112)
 [sub_resource type="RectangleShape2D" id="Rect_IA_LobbySeat"]
 size = Vector2(56.0, 40.0)
 [sub_resource type="CircleShape2D" id="Circ_Col_Flag"]
-radius = 13.0
+radius = 12.0
 [sub_resource type="CircleShape2D" id="Circ_Col_PlantNorthLeft"]
 radius = 17.0
 [sub_resource type="CircleShape2D" id="Circ_Col_PlantNorthRight"]
@@ -91,8 +88,6 @@ size = Vector2(46.0, 1024.0)
 size = Vector2(333.0, 118.0)
 [sub_resource type="RectangleShape2D" id="Rect_Col_WallNorthRight"]
 size = Vector2(1104.0, 118.0)
-[sub_resource type="RectangleShape2D" id="Rect_Col_NorthWallFrames"]
-size = Vector2(278.0, 82.0)
 [sub_resource type="RectangleShape2D" id="Rect_Col_WallSouthLeft"]
 size = Vector2(316.0, 262.0)
 [sub_resource type="RectangleShape2D" id="Rect_Col_WallSouthCenter"]
@@ -208,11 +203,6 @@ collision_mask = 2
 [node name="Shape" type="CollisionShape2D" parent="WallFixtures/CorridorExitTrigger"]
 shape = SubResource("Rect_CorridorExitTrigger")
 
-[node name="CabinetFrame" type="Sprite2D" parent="WallFixtures"]
-position = Vector2(607.0, 134.0)
-texture = ExtResource("tex_cabinet_frame")
-centered = false
-
 [node name="CctvLeft" type="Sprite2D" parent="WallFixtures"]
 position = Vector2(78.0, 50.0)
 texture = ExtResource("tex_cctv_left")
@@ -236,16 +226,6 @@ centered = false
 [node name="LampTopSmall" type="Sprite2D" parent="WallFixtures"]
 position = Vector2(1011.0, 40.0)
 texture = ExtResource("tex_lamp_top_small")
-centered = false
-
-[node name="PhotoOfficers" type="Sprite2D" parent="WallFixtures"]
-position = Vector2(651.0, 135.0)
-texture = ExtResource("tex_photo_officers")
-centered = false
-
-[node name="PictureBuilding" type="Sprite2D" parent="WallFixtures"]
-position = Vector2(485.0, 135.0)
-texture = ExtResource("tex_picture_building")
 centered = false
 
 [node name="SignCorridor" type="Sprite2D" parent="WallFixtures"]
@@ -294,7 +274,8 @@ centered = false
 offset = Vector2(0, -137.0)
 
 [node name="Flag" type="Sprite2D" parent="Furniture"]
-position = Vector2(296.0, 330.0)
+position = Vector2(272.0, 154.0)
+scale = Vector2(0.68, 0.68)
 texture = ExtResource("tex_flag")
 centered = false
 offset = Vector2(0, -203.0)
@@ -324,13 +305,14 @@ centered = false
 offset = Vector2(0, -117.0)
 
 [node name="PlantNorthLeft" type="Sprite2D" parent="Furniture"]
-position = Vector2(431.0, 257.0)
+position = Vector2(446.0, 160.0)
 texture = ExtResource("tex_plant_north_left")
 centered = false
 offset = Vector2(0, -97.0)
 
 [node name="PlantNorthRight" type="Sprite2D" parent="Furniture"]
-position = Vector2(767.0, 275.0)
+position = Vector2(768.0, 198.0)
+scale = Vector2(0.75, 0.75)
 texture = ExtResource("tex_plant_north_right")
 centered = false
 offset = Vector2(0, -132.0)
@@ -483,7 +465,7 @@ collision_mask = 0
 polygon = PackedVector2Array(144, 636, 256, 636, 262, 704, 252, 749, 156, 749, 146, 696)
 
 [node name="Col_Flag" type="StaticBody2D" parent="Collisions"]
-position = Vector2(317.0, 315.0)
+position = Vector2(286.0, 145.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -491,7 +473,7 @@ collision_mask = 0
 shape = SubResource("Circ_Col_Flag")
 
 [node name="Col_PlantNorthLeft" type="StaticBody2D" parent="Collisions"]
-position = Vector2(455.0, 240.0)
+position = Vector2(470.0, 144.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -499,7 +481,7 @@ collision_mask = 0
 shape = SubResource("Circ_Col_PlantNorthLeft")
 
 [node name="Col_PlantNorthRight" type="StaticBody2D" parent="Collisions"]
-position = Vector2(790.0, 256.0)
+position = Vector2(785.0, 184.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -533,14 +515,6 @@ collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Collisions/Col_WallNorthRight"]
 shape = SubResource("Rect_Col_WallNorthRight")
-
-[node name="Col_NorthWallFrames" type="StaticBody2D" parent="Collisions"]
-position = Vector2(624.0, 159.0)
-collision_layer = 4
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Collisions/Col_NorthWallFrames"]
-shape = SubResource("Rect_Col_NorthWallFrames")
 
 [node name="Col_WallSouthLeft" type="StaticBody2D" parent="Collisions"]
 position = Vector2(158.0, 893.0)
@@ -837,7 +811,7 @@ shape = SubResource("Rect_IA_LobbySeat")
 z_index = 10
 
 [node name="AmbientModulate" type="CanvasModulate" parent="Lighting"]
-color = Color(0.98, 0.98, 0.99, 1)
+color = Color(0.81, 0.80, 0.82, 1)
 
 [node name="Lights" type="Node2D" parent="Lighting"]
 
@@ -852,49 +826,49 @@ texture_scale = 1.65
 [node name="LightNorthGlass" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(382.5, 74.0)
 color = Color(0.40, 0.74, 1.0, 1)
-energy = 0.22
+energy = 0.30
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.6
 
 [node name="LightReceptionGlow" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(1105.0, 340.0)
 color = Color(1.0, 0.78, 0.38, 1)
-energy = 0.24
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 2.6
 
 [node name="LightMainEntranceBlue" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(768.0, 860.0)
 color = Color(0.38, 0.72, 1.0, 1)
-energy = 0.20
+energy = 0.28
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 2.2
 
 [node name="LightXrayBlue" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(945.0, 678.0)
 color = Color(0.34, 0.76, 1.0, 1)
-energy = 0.18
+energy = 0.26
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.15
 
 [node name="LightCenterEmblem" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(764.0, 488.0)
 color = Color(1.0, 0.82, 0.46, 1)
-energy = 0.14
+energy = 0.22
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 2.4
 
 [node name="LightSconceWest1" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(60.0, 445.0)
 color = Color(1.0, 0.74, 0.36, 1)
-energy = 0.18
+energy = 0.26
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.4
 
 [node name="LightSconceEast1" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(1476.0, 445.0)
 color = Color(1.0, 0.74, 0.36, 1)
-energy = 0.18
+energy = 0.26
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.4
 

@@ -11,8 +11,8 @@ public partial class EvidenceRoom : Node2D
     private const float ROOM_H = 835.0f;
     private const float VIEWPORT_W = 1114.0f;
     private const float VIEWPORT_H = 835.0f;
-    private const float DEFAULT_ZOOM = 1.0f;
-    private const float CLOSEUP_ZOOM = 1.42f;
+    private const float DEFAULT_ZOOM = 1.15f;
+    private const float CLOSEUP_ZOOM = 1.48f;
 
     public bool DoorLocked { get; private set; } = false;
     public bool DoorOpen { get; private set; } = false;
@@ -35,7 +35,7 @@ public partial class EvidenceRoom : Node2D
     private int _quitAfterFrames = -1;
     private int _renderedFrames = 0;
 
-    private Sprite2D _doorSprite;
+    private AnimatedSprite2D _doorAnim;
     private Node2D _doorHinge;
     private CollisionShape2D _doorBlocker;
     private Area2D _corridorExitTrigger;
@@ -45,6 +45,7 @@ public partial class EvidenceRoom : Node2D
     private PointLight2D _deskLampLight;
     private ArnavController _arnav;
     private Camera2D _sceneCamera;
+    private DynamicRoomCamera _dynamicCam;
     private PanelContainer _promptPill;
     private Label _promptLabel;
     private EvidenceArchiveView _archiveView;
@@ -53,7 +54,7 @@ public partial class EvidenceRoom : Node2D
     public override void _Ready()
     {
         _doorHinge = GetNodeOrNull<Node2D>("WallFixtures/DoorExitHinge");
-        _doorSprite = GetNodeOrNull<Sprite2D>("WallFixtures/DoorExitHinge/DoorWood");
+        _doorAnim = GetNodeOrNull<AnimatedSprite2D>("WallFixtures/DoorExitHinge/DoorExitAnim");
         _doorBlocker = GetNodeOrNull<CollisionShape2D>("Collisions/DoorExitBlocker/Shape");
         _corridorExitTrigger = GetNodeOrNull<Area2D>("WallFixtures/DoorExitHinge/CorridorExitTrigger");
         _spawnFromCorridor = GetNodeOrNull<Marker2D>("SpawnFromCorridor");
@@ -69,6 +70,12 @@ public partial class EvidenceRoom : Node2D
         {
             _promptPill.Visible = false;
             _promptPill.Modulate = new Color(1, 1, 1, 0);
+        }
+
+        if (_doorAnim != null)
+        {
+            _doorAnim.Play("closed");
+            _doorAnim.AnimationFinished += OnDoorAnimationFinished;
         }
 
         if (_doorSpillLight != null)
@@ -109,10 +116,32 @@ public partial class EvidenceRoom : Node2D
             }
         }
 
+        WorkstationState ws = GetNodeOrNull<WorkstationState>("/root/WorkstationState");
+        if (ws != null)
+        {
+            DoorLocked = ws.GetRoomFlag("door_r101_locked", DoorLocked);
+            DeskLampOn = ws.GetRoomFlag("ev_lamp_desk", DeskLampOn);
+        }
+        ApplyLampVisual();
         UpdateKeypadVisual();
         SetupArchiveOverlay();
+        _dynamicCam = new DynamicRoomCamera
+        {
+            Camera = _sceneCamera,
+            Target = _arnav,
+            RoomRect = new Rect2(0, 0, ROOM_W, ROOM_H),
+            BaseZoom = DEFAULT_ZOOM,
+            SitZoom = 1.32f,
+            CloseupZoom = CLOSEUP_ZOOM,
+            LookAheadWalkDist = 52.0f,
+            LookAheadIdleDist = 18.0f,
+            LookAheadSitDist = 36.0f,
+            VerticalBias = -18.0f,
+        };
         SnapCamera();
         ParseCliArgs();
+        if (_fullRoomMode || _demoPose == "full_room_no_player")
+            _dynamicCam.Paused = true;
         if (_fullRoomMode || !string.IsNullOrEmpty(_demoPose))
         {
             _demoPoseReady = false;
@@ -163,6 +192,14 @@ public partial class EvidenceRoom : Node2D
             _arnav.PlayCurrentIdle();
             SnapCamera();
         }
+        else if (_demoPose == "door_open" && _arnav != null)
+        {
+            SetDoorOpen(true, true);
+            _arnav.GlobalPosition = new Vector2(556.0f, 686.0f);
+            _arnav.FacingDir = "down";
+            _arnav.PlayCurrentIdle();
+            SnapCamera();
+        }
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         _demoPoseReady = true;
@@ -170,11 +207,8 @@ public partial class EvidenceRoom : Node2D
 
     public override async void _Process(double delta)
     {
-        if (!_fullRoomMode && _demoPose != "full_room_no_player" && CloseupCameraActive && _arnav != null)
-        {
-            Vector2 target = ClampedCam(_arnav.GlobalPosition + new Vector2(0, -16), _sceneCamera.Zoom.X);
-            _sceneCamera.GlobalPosition = _sceneCamera.GlobalPosition.Lerp(target, Mathf.Min(1.0f, (float)delta * 7.5f));
-        }
+        if (!_fullRoomMode && _demoPose != "full_room_no_player" && _dynamicCam != null)
+            _dynamicCam.Update((float)delta, GetViewportRect().Size);
         UpdateSoftPrompt();
 
         if ((!string.IsNullOrEmpty(_capturePath) || _quitAfterFrames > 0) && _demoPoseReady)
@@ -209,6 +243,11 @@ public partial class EvidenceRoom : Node2D
 
     private void SnapCamera()
     {
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.Snap(new Vector2(VIEWPORT_W, VIEWPORT_H));
+            return;
+        }
         if (_sceneCamera == null)
             return;
         float z = CloseupCameraActive ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
@@ -219,22 +258,15 @@ public partial class EvidenceRoom : Node2D
     public void SetCloseupCamera(bool active, bool instant = false)
     {
         CloseupCameraActive = active;
+        if (_dynamicCam != null)
+        {
+            _dynamicCam.SetCloseup(active, instant, GetViewportRect().Size);
+            return;
+        }
         if (_sceneCamera == null)
             return;
         float z = active ? CLOSEUP_ZOOM : DEFAULT_ZOOM;
-        Vector2 tpos = ClampedCam((active && _arnav != null) ? _arnav.GlobalPosition + new Vector2(0, -16) : new Vector2(ROOM_W * 0.5f, ROOM_H * 0.5f), z);
-        if (instant)
-        {
-            _sceneCamera.Zoom = new Vector2(z, z);
-            _sceneCamera.GlobalPosition = tpos;
-            return;
-        }
-        if (_camTween != null && _camTween.IsRunning())
-            _camTween.Kill();
-        _camTween = CreateTween().SetParallel(true);
-        _camTween.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-        _camTween.TweenProperty(_sceneCamera, "zoom", new Vector2(z, z), 0.34);
-        _camTween.TweenProperty(_sceneCamera, "global_position", tpos, 0.34);
+        _sceneCamera.Zoom = new Vector2(z, z);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -363,6 +395,7 @@ public partial class EvidenceRoom : Node2D
                 if (DoorOpen && !DoorLocked)
                     SetDoorOpen(false);
                 DoorLocked = !DoorLocked;
+                GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.SetRoomFlag("door_r101_locked", DoorLocked);
                 UpdateKeypadVisual();
                 result["door_locked"] = DoorLocked;
                 break;
@@ -386,11 +419,8 @@ public partial class EvidenceRoom : Node2D
 
             case "lamp_desk":
                 DeskLampOn = !DeskLampOn;
-                if (_deskLampLight != null)
-                {
-                    _deskLampLight.Enabled = DeskLampOn;
-                    _deskLampLight.Energy = DeskLampOn ? 0.34f : 0.0f;
-                }
+                GetNodeOrNull<WorkstationState>("/root/WorkstationState")?.SetRoomFlag("ev_lamp_desk", DeskLampOn);
+                ApplyLampVisual();
                 result["lamp_on"] = DeskLampOn;
                 break;
 
@@ -446,6 +476,9 @@ public partial class EvidenceRoom : Node2D
         }
         if (_arnav != null && _spawnFromCorridor != null)
         {
+            _arnav.SetPhysicsProcess(false);
+            _arnav.SetProcessUnhandledInput(false);
+            _arnav.Velocity = Vector2.Zero;
             Tween tw = CreateTween();
             tw.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
             tw.TweenProperty(_arnav, "global_position", _spawnFromCorridor.GlobalPosition + new Vector2(0, 22), 0.22);
@@ -465,11 +498,7 @@ public partial class EvidenceRoom : Node2D
 
         if (instant)
         {
-            if (_doorSprite != null)
-            {
-                _doorSprite.Scale = new Vector2(openState ? 0.22f : 1.0f, 1.0f);
-                _doorSprite.Modulate = openState ? new Color(0.68f, 0.68f, 0.72f, 1.0f) : Colors.White;
-            }
+            _doorAnim?.Play(openState ? "open" : "closed");
             if (_doorSpillLight != null)
             {
                 _doorSpillLight.Enabled = openState;
@@ -478,14 +507,27 @@ public partial class EvidenceRoom : Node2D
             return;
         }
 
-        if (_doorSprite != null)
-        {
-            Tween tw = CreateTween().SetParallel(true);
-            tw.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
-            tw.TweenProperty(_doorSprite, "scale:x", openState ? 0.22f : 1.0f, 0.28);
-            tw.TweenProperty(_doorSprite, "modulate", openState ? new Color(0.68f, 0.68f, 0.72f, 1.0f) : Colors.White, 0.28);
-        }
+        _doorAnim?.Play(openState ? "opening" : "closing");
         TweenDoorLight(openState);
+    }
+
+    private void OnDoorAnimationFinished()
+    {
+        if (_doorAnim == null)
+            return;
+        if (_doorAnim.Animation == "opening")
+            _doorAnim.Play("open");
+        else if (_doorAnim.Animation == "closing")
+            _doorAnim.Play("closed");
+    }
+
+    private void ApplyLampVisual()
+    {
+        if (_deskLampLight != null)
+        {
+            _deskLampLight.Enabled = DeskLampOn;
+            _deskLampLight.Energy = DeskLampOn ? 0.42f : 0.0f;
+        }
     }
 
     private void TweenDoorLight(bool turnOn)

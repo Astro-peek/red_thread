@@ -22,6 +22,9 @@
 [ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/chair_office.png" id="tex_chair_office"]
 [ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/clock_wall.png" id="tex_clock_wall"]
 [ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/desk_office.png" id="tex_desk_office"]
+[ext_resource type="SpriteFrames" path="res://resources/evidence_door_frames.tres" id="frames_door_evidence"]
+[ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/door_evidence_frame.png" id="tex_door_evidence_frame"]
+[ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/door_evidence_recess.png" id="tex_door_evidence_recess"]
 [ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/door_wood.png" id="tex_door_wood"]
 [ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/envelope.png" id="tex_envelope"]
 [ext_resource type="Texture2D" path="res://assets/rooms/evidence/sprites/extinguisher.png" id="tex_extinguisher"]
@@ -103,40 +106,40 @@ size = Vector2(104.0, 20.0)
 size = Vector2(79.0, 26.0)
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_ShelfBinders"]
-size = Vector2(177.0, 32.0)
+size = Vector2(174.0, 24.0)
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_CabinetDrawers"]
-size = Vector2(55.0, 28.0)
+size = Vector2(53.0, 18.0)
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_LockerWarning"]
-size = Vector2(54.0, 52.0)
+size = Vector2(52.0, 34.0)
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_DeskOffice"]
-size = Vector2(235.0, 118.0)
+size = Vector2(230.0, 106.0)
 
-[sub_resource type="RectangleShape2D" id="Shape_Col_ChairOffice"]
-size = Vector2(64.0, 44.0)
+[sub_resource type="CircleShape2D" id="Shape_Col_ChairOffice"]
+radius = 22.0
 
-[sub_resource type="RectangleShape2D" id="Shape_Col_BinBlue"]
-size = Vector2(33.0, 40.0)
+[sub_resource type="CircleShape2D" id="Shape_Col_BinBlue"]
+radius = 14.0
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_UnitGreyTop"]
 size = Vector2(32.0, 92.0)
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_UnitGrey"]
-size = Vector2(42.0, 144.0)
+size = Vector2(40.0, 126.0)
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_CartEvidence"]
-size = Vector2(94.0, 118.0)
+size = Vector2(90.0, 104.0)
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_CabinetFiles"]
-size = Vector2(78.0, 164.0)
+size = Vector2(74.0, 142.0)
 
 [sub_resource type="CircleShape2D" id="Shape_Col_PlantTall"]
 radius = 20.0
 
 [sub_resource type="RectangleShape2D" id="Shape_Col_TableExam"]
-size = Vector2(461.0, 136.0)
+size = Vector2(458.0, 124.0)
 
 [sub_resource type="RectangleShape2D" id="Rect_IA_door_evidence_exit"]
 size = Vector2(88.0, 96.0)
@@ -196,15 +199,27 @@ centered = false
 [node name="WallFixtures" type="Node2D" parent="."]
 z_index = 3
 
-[node name="DoorExitHinge" type="Node2D" parent="WallFixtures"]
-position = Vector2(517.0, 698.0)
+[node name="DoorExitRecess" type="Sprite2D" parent="WallFixtures"]
+position = Vector2(529.0, 716.0)
+texture = ExtResource("tex_door_evidence_recess")
+centered = false
 
-[node name="DoorWood" type="Sprite2D" parent="WallFixtures/DoorExitHinge"]
-texture = ExtResource("tex_door_wood")
+[node name="DoorExitFrame" type="Sprite2D" parent="WallFixtures"]
+position = Vector2(517.0, 698.0)
+texture = ExtResource("tex_door_evidence_frame")
+centered = false
+
+[node name="DoorExitHinge" type="Node2D" parent="WallFixtures"]
+position = Vector2(529.0, 716.0)
+
+[node name="DoorExitAnim" type="AnimatedSprite2D" parent="WallFixtures/DoorExitHinge"]
+position = Vector2(-14.0, -28.0)
+sprite_frames = ExtResource("frames_door_evidence")
+animation = &"closed"
 centered = false
 
 [node name="CorridorExitTrigger" type="Area2D" parent="WallFixtures/DoorExitHinge"]
-position = Vector2(39.5, 36.0)
+position = Vector2(27.5, 18.0)
 collision_layer = 0
 collision_mask = 2
 
@@ -288,11 +303,10 @@ texture = ExtResource("tex_locker_warning")
 centered = false
 offset = Vector2(0, -138.0)
 
-[node name="PlantSmall" type="Sprite2D" parent="Furniture"]
-position = Vector2(1005.0, 175.0)
+[node name="PlantSmall" type="Sprite2D" parent="Furniture/LockerWarning"]
+position = Vector2(4.0, -193.0)
 texture = ExtResource("tex_plant_small")
 centered = false
-offset = Vector2(0, -59.0)
 
 [node name="DeskOffice" type="Sprite2D" parent="Furniture"]
 position = Vector2(752.0, 446.0)
@@ -507,7 +521,7 @@ collision_mask = 0
 shape = SubResource("Shape_DoorExitBlocker")
 
 [node name="Col_ShelfBinders" type="StaticBody2D" parent="Collisions"]
-position = Vector2(764.5, 265.0)
+position = Vector2(764.5, 268.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -515,7 +529,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_ShelfBinders")
 
 [node name="Col_CabinetDrawers" type="StaticBody2D" parent="Collisions"]
-position = Vector2(895.5, 260.0)
+position = Vector2(895.5, 265.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -523,7 +537,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_CabinetDrawers")
 
 [node name="Col_LockerWarning" type="StaticBody2D" parent="Collisions"]
-position = Vector2(1028.0, 265.0)
+position = Vector2(1028.0, 274.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -531,7 +545,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_LockerWarning")
 
 [node name="Col_DeskOffice" type="StaticBody2D" parent="Collisions"]
-position = Vector2(869.5, 382.0)
+position = Vector2(869.5, 391.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -539,7 +553,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_DeskOffice")
 
 [node name="Col_ChairOffice" type="StaticBody2D" parent="Collisions"]
-position = Vector2(868.5, 444.0)
+position = Vector2(868.5, 452.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -547,7 +561,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_ChairOffice")
 
 [node name="Col_BinBlue" type="StaticBody2D" parent="Collisions"]
-position = Vector2(982.5, 482.0)
+position = Vector2(982.5, 486.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -563,7 +577,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_UnitGreyTop")
 
 [node name="Col_UnitGrey" type="StaticBody2D" parent="Collisions"]
-position = Vector2(1049.0, 575.0)
+position = Vector2(1049.0, 583.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -571,7 +585,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_UnitGrey")
 
 [node name="Col_CartEvidence" type="StaticBody2D" parent="Collisions"]
-position = Vector2(957.0, 610.0)
+position = Vector2(957.0, 616.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -579,7 +593,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_CartEvidence")
 
 [node name="Col_CabinetFiles" type="StaticBody2D" parent="Collisions"]
-position = Vector2(89.0, 565.0)
+position = Vector2(89.0, 575.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -595,7 +609,7 @@ collision_mask = 0
 shape = SubResource("Shape_Col_PlantTall")
 
 [node name="Col_TableExam" type="StaticBody2D" parent="Collisions"]
-position = Vector2(492.5, 594.0)
+position = Vector2(492.5, 602.0)
 collision_layer = 4
 collision_mask = 0
 
@@ -667,9 +681,9 @@ object_id = "lamp_desk"
 display_name = "Exam Desk Lamp"
 interaction_kind = 3
 prompt_verb = "Toggle Desk Lamp"
-approach_point = Vector2(385.5, 498.0)
-entry_point = Vector2(385.5, 498.0)
-exit_point = Vector2(385.5, 498.0)
+approach_point = Vector2(385.5, 514.0)
+entry_point = Vector2(385.5, 514.0)
+exit_point = Vector2(385.5, 514.0)
 face_dir = "down"
 anim_style = "touch"
 
@@ -685,9 +699,9 @@ object_id = "table_exam"
 display_name = "Examination Table"
 interaction_kind = 0
 prompt_verb = "Examine Evidence Table"
-approach_point = Vector2(500.0, 498.0)
-entry_point = Vector2(500.0, 498.0)
-exit_point = Vector2(500.0, 498.0)
+approach_point = Vector2(500.0, 514.0)
+entry_point = Vector2(500.0, 514.0)
+exit_point = Vector2(500.0, 514.0)
 face_dir = "down"
 anim_style = "touch"
 
@@ -788,56 +802,56 @@ shape = SubResource("Rect_IA_locker_warning")
 z_index = 10
 
 [node name="AmbientModulate" type="CanvasModulate" parent="Lighting"]
-color = Color(0.98, 0.99, 1.0, 1)
+color = Color(0.78, 0.77, 0.78, 1)
 
 [node name="Lights" type="Node2D" parent="Lighting"]
 
 [node name="LightTube" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(448.0, 56.0)
 color = Color(1.00, 0.84, 0.50, 1)
-energy = 0.24
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.90
 
 [node name="LightWarmBottom_1" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(257.0, 766.0)
 color = Color(1.00, 0.78, 0.42, 1)
-energy = 0.24
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.50
 
 [node name="LightWarmBottom_2" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(856.0, 766.0)
 color = Color(1.00, 0.78, 0.42, 1)
-energy = 0.24
+energy = 0.32
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.50
 
 [node name="LightLampDesk" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(398.0, 514.0)
 color = Color(1.00, 0.82, 0.44, 1)
-energy = 0.34
+energy = 0.42
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.45
 
 [node name="LightScreenCctv" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(935.0, 104.0)
 color = Color(0.38, 0.74, 1.00, 1)
-energy = 0.22
+energy = 0.30
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.25
 
 [node name="LightDeskMonitor" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(864.0, 326.0)
 color = Color(0.38, 0.74, 1.00, 1)
-energy = 0.20
+energy = 0.28
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 1.20
 
 [node name="LightKeypadEvidence" type="PointLight2D" parent="Lighting/Lights"]
 position = Vector2(611.5, 765.0)
 color = Color(0.32, 1.00, 0.46, 1)
-energy = 0.20
+energy = 0.26
 texture = SubResource("GradientTexture2D_radial_light")
 texture_scale = 0.22
 

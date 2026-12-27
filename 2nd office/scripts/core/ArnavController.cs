@@ -55,6 +55,8 @@ public partial class ArnavController : CharacterBody2D
     private Sprite2D _shadowSprite;
     private CollisionShape2D _footCollider;
     private Area2D _interactionSensor;
+    private PointLight2D _selfLight;
+    private ShaderMaterial _atmosphereMat;
 
     public override void _Ready()
     {
@@ -67,6 +69,95 @@ public partial class ArnavController : CharacterBody2D
         MotionMode = MotionModeEnum.Floating;
         PlayCurrentIdle();
         CallDeferred(nameof(BuildNavigationGrid));
+        CallDeferred(nameof(SetupCharacterAtmosphere));
+    }
+
+    private CanvasModulate FindRoomAmbientModulate()
+    {
+        Node cur = this;
+        while (cur != null && cur.GetParent() != null && cur.GetParent() != GetTree().Root)
+        {
+            cur = cur.GetParent();
+        }
+        if (cur == null)
+            return null;
+        CanvasModulate direct = cur.GetNodeOrNull<CanvasModulate>("Lighting/AmbientModulate");
+        if (direct != null)
+            return direct;
+        foreach (Node ch in cur.FindChildren("*", "CanvasModulate", true, false))
+        {
+            if (ch is CanvasModulate cm)
+                return cm;
+        }
+        return null;
+    }
+
+    private void SetupCharacterAtmosphere()
+    {
+        CanvasModulate cm = FindRoomAmbientModulate();
+        Color amb = cm != null ? cm.Color : new Color(0.80f, 0.78f, 0.76f, 1.0f);
+        bool coolRoom = amb.B > amb.R + 0.02f;
+
+        if (_animSprite != null)
+        {
+            Shader shader = ResourceLoader.Load<Shader>("res://shaders/arnav_atmosphere.gdshader");
+            if (shader != null)
+            {
+                _atmosphereMat = new ShaderMaterial { Shader = shader };
+                _atmosphereMat.SetShaderParameter("ambient_tint", new Vector3(
+                    Mathf.Lerp(1.0f, amb.R, 0.85f),
+                    Mathf.Lerp(1.0f, amb.G, 0.85f),
+                    Mathf.Lerp(1.0f, amb.B, 0.85f)
+                ));
+                _atmosphereMat.SetShaderParameter("rim_color", coolRoom
+                    ? new Vector3(0.76f, 0.88f, 1.0f)
+                    : new Vector3(1.0f, 0.88f, 0.70f)
+                );
+                _animSprite.Material = _atmosphereMat;
+            }
+        }
+
+        _selfLight = GetNodeOrNull<PointLight2D>("CharacterSelfLight");
+        if (_selfLight == null)
+        {
+            var grad = new Gradient();
+            grad.SetOffset(0, 0.0f);
+            grad.SetColor(0, new Color(1.0f, 1.0f, 1.0f, 0.72f));
+            grad.SetOffset(1, 1.0f);
+            grad.SetColor(1, new Color(1.0f, 1.0f, 1.0f, 0.0f));
+            grad.AddPoint(0.45f, new Color(1.0f, 1.0f, 1.0f, 0.22f));
+
+            var tex = new GradientTexture2D
+            {
+                Gradient = grad,
+                Width = 192,
+                Height = 192,
+                Fill = GradientTexture2D.FillEnum.Radial,
+                FillFrom = new Vector2(0.5f, 0.5f),
+                FillTo = new Vector2(0.5f, 0.0f),
+            };
+
+            _selfLight = new PointLight2D
+            {
+                Name = "CharacterSelfLight",
+                Position = new Vector2(0.0f, -34.0f),
+                Color = coolRoom
+                    ? new Color(0.80f, 0.90f, 1.0f, 1.0f)
+                    : new Color(1.0f, 0.89f, 0.74f, 1.0f),
+                Energy = 0.16f,
+                Texture = tex,
+                TextureScale = 0.82f,
+                BlendMode = Light2D.BlendModeEnum.Add,
+            };
+            AddChild(_selfLight);
+        }
+
+        if (_shadowSprite != null)
+        {
+            Color sm = _shadowSprite.Modulate;
+            sm.A = 0.85f;
+            _shadowSprite.Modulate = sm;
+        }
     }
 
     private void SetState(State newState)
