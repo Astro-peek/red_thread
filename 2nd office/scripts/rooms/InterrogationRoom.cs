@@ -243,7 +243,7 @@ public partial class InterrogationRoom : Node2D
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed && _arnav != null && !_leaving && _hoveredInteractable == null)
+        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed && _arnav != null && !_leaving)
         {
             _arnav.WalkToPoint(GetGlobalMousePosition());
         }
