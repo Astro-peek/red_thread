@@ -268,11 +268,11 @@ public partial class ObservationRoom : Node2D
         }
         if (@event.IsActionPressed("toggle_camera"))
         {
-            SetCloseupCamera(!CloseupCameraActive);
+            SetCloseupCamera(!(_dynamicCam?.CloseupActive ?? CloseupCameraActive));
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed && _arnav != null && !_leaving)
+        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed && _arnav != null && !_leaving && _hoveredInteractable == null)
         {
             _arnav.WalkToPoint(GetGlobalMousePosition());
         }

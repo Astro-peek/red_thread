@@ -402,11 +402,11 @@ public partial class DirectorOffice : Node2D
         }
         if (@event.IsActionPressed("toggle_camera"))
         {
-            SetCloseupCamera(!CloseupCameraActive);
+            SetCloseupCamera(!(_dynamicCam?.CloseupActive ?? CloseupCameraActive));
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed && _arnav != null)
+        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed && _arnav != null && _hoveredInteractable == null)
         {
             _arnav.WalkToPoint(GetGlobalMousePosition());
         }

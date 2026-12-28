@@ -407,7 +407,7 @@ public partial class Corridor : Node2D
 		}
 		if (@event.IsActionPressed("toggle_camera"))
 		{
-			SetCloseupCamera(!CloseupCameraActive);
+			SetCloseupCamera(!(_dynamicCam?.CloseupActive ?? CloseupCameraActive));
 			GetViewport().SetInputAsHandled();
 			return;
 		}

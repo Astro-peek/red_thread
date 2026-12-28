@@ -617,6 +617,7 @@ public partial class DetectiveDepartment : Node2D
         else if (e is InputEventMouseButton m && m.Pressed && m.ButtonIndex == MouseButton.Left)
         {
             _player.WalkToPoint(GetGlobalMousePosition());
+            return;
         }
         else
         {
