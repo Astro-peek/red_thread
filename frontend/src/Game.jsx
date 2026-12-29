@@ -16,6 +16,23 @@ const menu = [
 ];
 // A chat entry still waiting for its reply, or whose reply failed, is not a stored turn.
 const isAnswered = (m) => !m.pending && !m.failed;
+const loadPeople = async (sid) => (await api(`/sessions/${sid}/suspects`)).suspects.map(presentSuspect);
+
+// A long investigation has more messages than one page of history holds.
+async function loadHistory(sid) {
+  const messages = [];
+  for (;;) {
+    const page = await api(`/sessions/${sid}/history?limit=100&offset=${messages.length}`);
+    messages.push(...page.messages);
+    if (!page.messages.length || messages.length >= page.total) return messages;
+  }
+}
+
+function personStatus(person, interviewed) {
+  if (!person.available) return "✕ No longer available";
+  if (interviewed) return "✓ Interview completed";
+  return person.suspected ? "○ Interview pending" : "○ Contact, not a suspect";
+}
 
 export default function Game({ caseInfo, goHome, progress, setProgress, initialSection = "overview" }) {
   const [section, setSection] = useState(initialSection);
@@ -58,39 +75,43 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
     [session?.interviewed_suspect_ids]
   );
   const pendingInterviewNames = useMemo(
-    () => suspects.filter((s) => !interviewedSet.has(s.id)).map((s) => s.name),
+    () => suspects.filter((s) => s.interviewOpen && !interviewedSet.has(s.id)).map((s) => s.name),
     [suspects, interviewedSet]
   );
+  const accusable = useMemo(() => suspects.filter((s) => s.suspected), [suspects]);
+  // Earlier conversations stay readable once a person can no longer be questioned.
+  const chatLocked = investigationLocked || !npc?.available;
 
   async function refreshSessionViews(sid = session?.session_id) {
     if (!sid) return;
-    const [ev, prog] = await Promise.all([
+    const [ev, prog, people] = await Promise.all([
       api(`/sessions/${sid}/evidence`),
       api(`/sessions/${sid}/progression`),
+      loadPeople(sid),
     ]);
     setEvidence(ev);
     setProgression(prog);
+    setSuspects(people);
   }
 
   useEffect(() => {
     let live = true;
     (async () => {
       try {
-        const [rawSuspects, rawTimeline, state] = await Promise.all([
-          api(`/cases/${caseInfo.case_id}/suspects`),
+        const [rawTimeline, state] = await Promise.all([
           api(`/cases/${caseInfo.case_id}/timeline`),
           getOrCreateSession(caseInfo.case_id),
         ]);
         const sid = state.session_id;
-        const [ev, history, prog] = await Promise.all([
+        const [ev, history, prog, people] = await Promise.all([
           api(`/sessions/${sid}/evidence`),
-          api(`/sessions/${sid}/history?limit=100&offset=0`),
+          loadHistory(sid),
           api(`/sessions/${sid}/progression`),
+          loadPeople(sid),
         ]);
         if (!live) return;
-        const people = rawSuspects.items.map(presentSuspect);
         const chats = {};
-        for (const m of history.messages) {
+        for (const m of history) {
           if (!chats[m.npc_id]) chats[m.npc_id] = [];
           const list = chats[m.npc_id];
           if (m.speaker_type === "player") list.push({ question: m.content, answer: "", presented: [] });
@@ -182,7 +203,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
 
   async function ask(text, clueIds = presentedClues) {
     const clean = text.trim();
-    if (!clean || !npc || investigationLocked) return;
+    if (!clean || !npc || chatLocked) return;
     const cluesToSend = [...clueIds];
     const presentedNames = cluesToSend
       .map((cid) => found.find((c) => c.id === cid)?.name)
@@ -242,14 +263,14 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
 
   // Re-send a question whose reply failed, with the same evidence, in place of the failed one.
   function askAgain(index) {
-    if (investigationLocked) return;
+    if (chatLocked) return;
     const failed = (messages[npc.id] || [])[index];
     setMessages((p) => ({ ...p, [npc.id]: (p[npc.id] || []).filter((_, j) => j !== index) }));
     ask(failed.question, failed.presentedIds);
   }
 
   async function completeInterview() {
-    if (!npc || investigationLocked) return;
+    if (!npc || chatLocked) return;
     setBusy(true);
     try {
       const data = await api(`/sessions/${session.session_id}/interviews/${npc.id}/complete`, {
@@ -397,7 +418,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
               <p className="eyebrow">{caseInfo.case_id.toUpperCase()}</p>
               <h1>
                 {section === "interview"
-                  ? `Interrogate: ${npc.name}`
+                  ? `${npc.suspected ? "Interrogate" : "Talk to"}: ${npc.name}`
                   : menu.find(([id]) => id === section)?.[1]}
               </h1>
             </div>
@@ -461,7 +482,11 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
                       <strong>{s.name}</strong>
                       <span>{s.role}</span>
                       <small>
-                        {interviewedSet.has(s.id) ? "✓ INTERVIEWED" : "INTERROGATE →"}
+                        {!s.available
+                          ? "✕ NO LONGER AVAILABLE"
+                          : interviewedSet.has(s.id)
+                            ? "✓ INTERVIEWED"
+                            : s.suspected ? "INTERROGATE →" : "TALK →"}
                       </small>
                     </div>
                   </button>
@@ -473,7 +498,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
           {section === "suspects" && (
             <section className="npc-selection">
               <p className="muted section-lead">
-                Question each suspect and mark their interview complete to unlock witness
+                Question each person and mark their interview complete to unlock witness
                 statements and advance the case.
               </p>
               <div className="npc-selection-list">
@@ -488,9 +513,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
                       <b>{s.name}</b>
                       <small>{s.role}</small>
                       <small className="status-tag">
-                        {interviewedSet.has(s.id)
-                          ? "✓ Interview completed"
-                          : "○ Interview pending"}
+                        {personStatus(s, interviewedSet.has(s.id))}
                       </small>
                     </span>
                     <span className="npc-chat-icon">☏</span>
@@ -545,7 +568,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
                               <button
                                 type="button"
                                 className="ask-again"
-                                disabled={investigationLocked}
+                                disabled={chatLocked}
                                 onClick={() => askAgain(i)}
                               >
                                 Ask again
@@ -588,7 +611,12 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
                       </React.Fragment>
                     ))}
                   </div>
-                  {found.length > 0 && (
+                  {!npc.available && (
+                    <p role="status" className="inline-message">
+                      {npc.unavailableNote} You can still read what was said.
+                    </p>
+                  )}
+                  {npc.available && found.length > 0 && (
                     <div className="present-evidence">
                       <span>PRESENT EVIDENCE</span>
                       <div className="evidence-chips">
@@ -613,7 +641,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
                   <div className="suggested">
                     <span>ASK ABOUT</span>
                     {npc.questions.map((q) => (
-                      <button key={q} disabled={investigationLocked} onClick={() => ask(q)}>
+                      <button key={q} disabled={chatLocked} onClick={() => ask(q)}>
                         {q}
                       </button>
                     ))}
@@ -633,20 +661,22 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
                       }
                       value={question}
                       maxLength={500}
-                      disabled={investigationLocked}
+                      disabled={chatLocked}
                       onChange={(e) => setQuestion(e.target.value)}
                     />
-                    <button className="btn primary" disabled={investigationLocked}>
+                    <button className="btn primary" disabled={chatLocked}>
                       {busy ? "…" : "➤"}
                     </button>
                   </form>
                   <button
                     className="text-button accent"
-                    disabled={!answeredCount || investigationLocked || npcInterviewed}
+                    disabled={!answeredCount || chatLocked || npcInterviewed || !npc.interviewOpen}
                     onClick={completeInterview}
                   >
                     {npcInterviewed
                       ? "✓ Interview completed"
+                      : npc.available && !npc.interviewOpen
+                      ? "There will be more to ask later in the case"
                       : answeredCount
                         ? "Complete interview"
                         : "Ask at least 1 question to complete interview"}
@@ -843,7 +873,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
                 <label>Person of interest</label>
                 <select value={suspectId} onChange={(e) => setSuspectId(e.target.value)}>
                   <option value="">Choose a suspect</option>
-                  {suspects.map((s) => (
+                  {accusable.map((s) => (
                     <option value={s.id} key={s.id}>
                       {s.name}
                     </option>
@@ -888,7 +918,7 @@ export default function Game({ caseInfo, goHome, progress, setProgress, initialS
           {dialog === "notes" && <NotesDrawer session={session} suspects={suspects}
             onRevision={(revision) => setSession((current) => ({ ...current, revision }))}
             onClose={() => setDialog("")}/>}
-          {dialog === "accuse" && <AccusationModal session={session} suspects={suspects} clues={found}
+          {dialog === "accuse" && <AccusationModal session={session} suspects={accusable} clues={found}
             onComplete={async (report) => {
               if (["active", "completed", "failed"].includes(report?.status) && Number.isInteger(report?.revision)) {
                 setSession((current) => ({ ...current, status: report.status, revision: report.revision }));

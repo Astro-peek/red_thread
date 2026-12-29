@@ -30,7 +30,7 @@ pytestmark = [pytest.mark.sprint2, pytest.mark.ollama]
 
 CASE_ID = "case_001"
 PLAYER_MESSAGE = "What do you remember about the evening of the murder?"
-CASE_DATA_ROOT = Path(__file__).resolve().parents[2] / "case_data"
+CASE_DATA_ROOT = Path(__file__).resolve().parents[1] / "fixtures" / "case_data"
 TTFT_SLA_MS = 800.0
 
 

@@ -14,6 +14,7 @@ from ..schemas.responses import (
     SessionCreated,
     SessionDeleted,
     SessionState,
+    SuspectList,
 )
 
 router = APIRouter(prefix="/sessions", tags=["Sessions"], responses=ERROR_RESPONSES)
@@ -69,6 +70,17 @@ def get_history(
     offset: int = Query(default=0, ge=0),
 ):
     return success(request_id, games.history(session_id, npc_id, limit, offset))
+
+
+@router.get(
+    "/{session_id}/suspects",
+    response_model=ApiEnvelope[SuspectList],
+    summary="People met so far",
+    description="Grows as the investigation moves on. ``suspected`` is false for someone who is "
+    "only a contact; ``available`` is false once a person can no longer be questioned.",
+)
+def get_suspects(session_id: SessionIdPath, request_id: RequestId, games: GameSvc):
+    return success(request_id, games.suspects(session_id))
 
 
 @router.get(

@@ -51,7 +51,7 @@ def get_case(case_id: CaseIdPath, request_id: RequestId, registry: Registry):
             title=case.title,
             playable=True,
             description=case.description,
-            suspect_count=len(case.suspect_ids),
+            suspect_count=len(registry.get(case_id).public.suspect_ids),
         ),
     )
 
@@ -72,10 +72,12 @@ def list_facts(case_id: CaseIdPath, request_id: RequestId, registry: Registry):
     "/{case_id}/suspects",
     response_model=ApiEnvelope[ListData[SuspectPublic]],
     summary="Suspects (public profile)",
+    description="Only people already known at the start of the investigation. "
+    "``GET /sessions/{id}/suspects`` lists everyone met so far in a game.",
 )
 def list_suspects(case_id: CaseIdPath, request_id: RequestId, registry: Registry):
     rt = registry.get(case_id)
-    return _list(request_id, SuspectPublic, [present_suspect(s) for s in rt.engine.list_suspects()])
+    return _list(request_id, SuspectPublic, [present_suspect(rt.engine.get_suspect(s)) for s in rt.public.suspect_ids])
 
 
 @router.get(

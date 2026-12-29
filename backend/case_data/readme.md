@@ -10,7 +10,7 @@ The Case Engine loads the canonical case records. Progression separately loads `
 These files are data, not Python logic.
 
 Current example: `case_data/case_001/` (The Silent Witness).
-It has 3 suspects, 44 facts, 23 clues, 16 timeline events and 5 progression stages.
+It has 7 suspects, 51 facts, 53 clues, 34 timeline events and 9 progression stages.
 
 ## 2. Files
 
@@ -165,6 +165,22 @@ Rules:
 Example of a deadlock:
 
 A stage requires a clue that is only unlocked by that same stage or a later stage.
+
+#### `suspect_availability` (optional)
+
+A list beside `stages`, for people who enter late, become suspects later, or die. A suspect without an
+entry is met, suspected and available for the whole game.
+
+- `suspect_id`
+- `met_stage_id`: the first stage at which the player knows this person. Before it the API answers 404.
+- `suspected_stage_id`: the first stage at which they can be accused. Until then they are a contact.
+- `interview_stage_id`: the first stage at which the interview can be completed. They can be questioned
+  before it. Use it when finishing the interview moves the story on, so a scene cannot be skipped.
+- `gone_stage_id` and `gone_note` (given together): from this stage they can no longer be questioned,
+  and the note tells the player why. They can still be accused.
+
+Loading fails if the stages are unknown or out of order, if a required interview would be impossible, or
+if a suspect who gives a `witness_statement` clue could be gone before being interviewed.
 
 ### `npc_knowledge.json` — array of per-suspect objects
 

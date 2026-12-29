@@ -86,6 +86,19 @@ class SuspectPublic(BaseModel):
     relationship_to_victim: str
 
 
+class SessionSuspect(SuspectPublic):
+    suspected: bool = Field(description="False while the person is only a contact.")
+    available: bool = Field(description="False once the person can no longer be questioned.")
+    interview_open: bool = Field(description="False while the interview cannot be completed yet.")
+    unavailable_note: str | None
+
+
+class SuspectList(BaseModel):
+    session_id: str
+    revision: int
+    suspects: list[SessionSuspect]
+
+
 class ClueSummary(BaseModel):
     clue_id: str
     title: str

@@ -93,7 +93,8 @@ export async function streamDialogue(path, body, onText, { timeoutMs = 180000 } 
   } finally { clearTimeout(timer); }
 }
 
-export const SESSION_KEY = "red-thread-session-v1";
+// Bumped when the case changes, so a saved game of the old case is not resumed in the new one.
+export const SESSION_KEY = "red-thread-session-v2";
 
 /**
  * GET /sessions/{session_id} resumes the session stored by this browser.

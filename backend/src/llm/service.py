@@ -110,6 +110,22 @@ SUSPECT_FALLBACK_LINES: dict[str, tuple[str, ...]] = {
         "I prefer not to speculate beyond what I can directly verify.",
         "You're asking me to step outside what I actually observed. Ask another question.",
     ),
+    "suspect_004": (
+        "I won't speculate, Mehra. Bring me something for the file.",
+        "That is outside what I can confirm. Next question.",
+    ),
+    "suspect_005": (
+        "I can't help you with that one, detective. Ask me something else.",
+        "That isn't mine to talk about.",
+    ),
+    "suspect_006": (
+        "I've nothing for you on that, son.",
+        "Ask me something I can answer.",
+    ),
+    "suspect_007": (
+        "Let's set that aside for a moment, Aarav. What else is on your mind?",
+        "I couldn't say. Shall we talk about something else?",
+    ),
 }
 
 

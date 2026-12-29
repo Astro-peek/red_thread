@@ -78,7 +78,7 @@ class NoteService:
 
             # 2. Do the suspects and clues in the notes check out?
             for hypothesis in suspect_hypotheses:
-                if not runtime.engine.case.has_suspect(hypothesis["suspect_id"]):
+                if hypothesis["suspect_id"] not in runtime.authorization.met_suspect_ids(state):
                     raise ApiError(404, "NPC_NOT_FOUND", "The requested NPC does not exist")
             for annotation in annotations:
                 clue_id = annotation["clue_id"]

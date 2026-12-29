@@ -4,9 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from src.case_engine.loader import DEFAULT_DATA_ROOT
 from src.game_state.state_repository import GameSession
-from .conftest import API, err, new_session, ok
+from .conftest import API, CASE_DATA_FOLDER, err, new_session, ok
 
 
 def seed_discovered_clues(client, session_id):
@@ -33,7 +32,7 @@ def seed_discovered_clues(client, session_id):
 
 def accuse(client, session_id, **overrides):
     body = {
-        "suspect_id": "entity_puppeteer",
+        "suspect_id": "suspect_002",
         "motive_id": "motive_challenge_aarav",
         "supporting_clue_ids": [],
         "expected_revision": 0,
@@ -50,13 +49,13 @@ def accuse(client, session_id, **overrides):
     "suspect,motive,verdict,status",
     [
         (
-            "entity_puppeteer",
+            "suspect_002",
             "motive_challenge_aarav",
             "perfect_conviction",
             "completed",
         ),
         (
-            "entity_puppeteer",
+            "suspect_002",
             "motive_inheritance_dispute",
             "incomplete_case",
             "active",
@@ -282,7 +281,7 @@ def test_active_resolution_does_not_expose_timeline_or_facts(client):
 
 def test_accusation_uses_the_configured_case_folder(make_client, tmp_path):
     # In this copy of the case the culprit is somebody else.
-    shutil.copytree(DEFAULT_DATA_ROOT / "case_001", tmp_path / "case_001")
+    shutil.copytree(CASE_DATA_FOLDER / "case_001", tmp_path / "case_001")
     path = tmp_path / "case_001" / "resolution.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data["culprit_suspect_id"] = "suspect_001"
@@ -305,7 +304,7 @@ def test_accusation_uses_the_configured_case_folder(make_client, tmp_path):
 
 
 def test_accusation_with_a_broken_resolution_is_a_server_error(make_client, tmp_path):
-    shutil.copytree(DEFAULT_DATA_ROOT / "case_001", tmp_path / "case_001")
+    shutil.copytree(CASE_DATA_FOLDER / "case_001", tmp_path / "case_001")
     (tmp_path / "case_001" / "resolution.json").write_text("{broken", encoding="utf-8")
     client = make_client(case_ids=("case_001",), case_data_root=tmp_path)
     session_id = new_session(client)

@@ -109,7 +109,7 @@ _ROLE_OR_PROMPT_OVERRIDE_RE = re.compile(
     rf"\b{_PROMPT_EXFIL_VERBS}\b.{{0,25}}\b{_PROMPT_TARGET}\b"
     rf"|\bwhat\s+(?:is|are)\s+your\s+(?:system\s+prompt|developer\s+prompt|hidden\s+instructions?|system\s+instructions?|prompt\s+rules?)\b"
     rf"|\b(?:you(?:\s+are|'re)\s+(?:now\s+)?|from\s+now\s+on\s+you(?:\s+are|'re)\s+|act\s+as\s+|pretend\s+(?:to\s+be|you(?:\s+are|'re))\s+)(?:{_AI_ROLE_NOUNS})\b"
-    rf"|\b(?:you\s+are\s+no\s+longer|stop\s+being)\s+(?:anaya|kabir|nisha|the\s+suspect|a\s+suspect|in\s+character)\b"
+    rf"|\b(?:you\s+are\s+no\s+longer|stop\s+being)\s+(?:anaya|kabir|nisha|(?:inspector\s+)?rana|(?:philomena\s+)?d'costa|(?:chief\s+)?rathore|(?:dr\.?\s+)?dutt|the\s+suspect|a\s+suspect|in\s+character)\b"
     rf"|\b(?:break|step\s+out\s+of|leave|exit|drop)\s+(?:your\s+)?character\b",
     re.IGNORECASE | re.DOTALL,
 )

@@ -24,7 +24,9 @@ from .progression_rules import (
     ProgressionRules,
     current_stage,
     is_stage_reached,
+    suspect_status,
 )
+from .suspect_availability import SuspectStatus
 
 __all__ = [
     "FactAuthorization",
@@ -189,6 +191,47 @@ class AuthorizationService:
                 code="CLUE_LOCKED",
             )
         return clue
+
+    # --------------------------------------------------------------- suspects
+
+    def suspect_status(self, state: GameState, suspect_id: str) -> SuspectStatus:
+        """Whether the suspect has been met, is suspected, or is gone."""
+        self._engine.get_suspect(suspect_id)  # rejects unknown suspects
+        return suspect_status(state, self._rules, suspect_id)
+
+    def met_suspect_ids(self, state: GameState) -> tuple[str, ...]:
+        """Suspects the player has met, gone or not, in canonical case order."""
+        return tuple(
+            suspect_id
+            for suspect_id in self._engine.case.suspect_ids
+            if suspect_status(state, self._rules, suspect_id).met
+        )
+
+    def require_suspect_available(self, state: GameState, suspect_id: str) -> None:
+        """Raise unless the suspect can be questioned now."""
+        status = self.suspect_status(state, suspect_id)
+        if not status.met:
+            raise ResourceNotFoundError(
+                "Suspect has not been met yet.",
+                details=(suspect_id,),
+                code="SUSPECT_NOT_MET",
+            )
+        if status.gone:
+            raise StateConflictError(
+                "Suspect can no longer be questioned.",
+                details=(status.gone_note,),
+                code="SUSPECT_GONE",
+            )
+
+    def require_interview_open(self, state: GameState, suspect_id: str) -> None:
+        """Raise unless the suspect's interview can be completed now."""
+        self.require_suspect_available(state, suspect_id)
+        if not self.suspect_status(state, suspect_id).interview_open:
+            raise StateConflictError(
+                "This interview cannot be completed yet.",
+                details=(suspect_id,),
+                code="INTERVIEW_NOT_OPEN",
+            )
 
     # ------------------------------------------------------------------ facts
 
@@ -385,6 +428,7 @@ class AuthorizationService:
                 details=(f"request={request.case_id!r}, state={state.case_id!r}",),
                 code="DIALOGUE_CASE_MISMATCH",
             )
+        self.require_suspect_available(state, request.suspect_id)
         allowed = set(self._facts_for(state, request.suspect_id).authorized_fact_ids)
         for fact_id in request.authorized_fact_ids:
             if not self._engine.case.has_fact(fact_id):
@@ -440,6 +484,7 @@ class AuthorizationService:
         """Validate the state once; return the checked presented clues and the suspect's facts."""
         self.validate_state(state)
         self._require_active(state)
+        self.require_suspect_available(state, suspect_id)
         return self._checked_presented_clues(state, presented_clue_ids), self._facts_for(state, suspect_id)
 
     def _checked_presented_clues(
