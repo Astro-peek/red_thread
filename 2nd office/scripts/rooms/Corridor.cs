@@ -479,10 +479,10 @@ public partial class Corridor : Node2D
 	private string ContextualVerb(OfficeInteractable ia) => ia.object_id switch
 	{
 		"door_evidence_r101" => "Enter Evidence Room (R-101)",
-		"door_briefing_r201" => "Enter Briefing Room (R-201)",
+		"door_briefing_r201" => "Enter Briefing Room (R-105)",
 		"door_director_office" => DoorR104Locked ? "Door Locked (R-104)" : "Enter Director's Office (R-104)",
-		"door_interrogation_r301" => "Enter Interrogation Room (R-301)",
-		"door_observation_r302" => "Enter Observation Room (R-302)",
+		"door_interrogation_r301" => "Enter Interrogation Room (R-106)",
+		"door_observation_r302" => "Enter Observation Room (R-107)",
 		"door_forensics_r102" => "Enter Forensics Lab (R-102)",
 		"door_detectives_r103" => "Enter Detectives Department (R-103)",
 		"door_lobby_glass" => "Enter Main Lobby",
