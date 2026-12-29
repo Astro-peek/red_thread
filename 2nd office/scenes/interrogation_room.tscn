@@ -51,7 +51,7 @@ size = Vector2(50.0, 24.0)
 size = Vector2(68.0, 56.0)
 
 [sub_resource type="RectangleShape2D" id="Rect_IntExitTrigger"]
-size = Vector2(46.0, 48.0)
+size = Vector2(46.0, 32.0)
 
 [sub_resource type="RectangleShape2D" id="Rect_Col_WallNorthLeft"]
 size = Vector2(246.0, 152.0)
@@ -146,7 +146,7 @@ collision_mask = 2
 shape = SubResource("Rect_IntAutoSensor")
 
 [node name="CorridorExitTrigger" type="Area2D" parent="WallFixtures/DoorIntHinge"]
-position = Vector2(25.0, 123.0)
+position = Vector2(25.0, 115.0)
 collision_layer = 0
 collision_mask = 2
 

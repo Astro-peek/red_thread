@@ -112,7 +112,12 @@ public partial class InterrogationRoom : Node2D
         }
         else
         {
-            GetTree().CreateTimer(0.6).Timeout += () => _exitArmed = true;
+            GetTree().CreateTimer(0.6).Timeout += () =>
+            {
+                _exitArmed = true;
+                if (_corridorExitTrigger != null && _arnav != null && _corridorExitTrigger.OverlapsBody(_arnav))
+                    OnExitTriggerEntered(_arnav);
+            };
         }
     }
 
