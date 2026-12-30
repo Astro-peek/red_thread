@@ -421,6 +421,7 @@ Each interrogation has an opening position, key exchanges, a breaking point, and
 > **Kabir:** I told him he'd lost his king. He said no, he'd lent it to a better player.
 
 **What this gives the player:** Rishabh invited his killer, so he knew him. The visitor came at 9:22, so he was already waiting outside. The king was given away, not stolen.
+**Order:** Only clue_014 makes him admit the Monday visit. The player may show clue_002, clue_015 or clue_016 first, so his reactions to those must not mention it.
 **Limits:** He does not know who the blackmailer is. He can say the voice was "polite. Like a doctor's receptionist."
 
 ### 7.3 Dr. Nisha Verma (all stages; in custody from Wednesday night)
@@ -570,9 +571,9 @@ The reaction types are the four the engine accepts: `acknowledge`, `deflect`, `c
 | Anaya | clue_017 | acknowledge | Relieved | "He rang me and didn't speak." | 3 |
 | Kabir | clue_002 | acknowledge | Wry, then sad | "He said no, he'd lent it to a better player." | 4 |
 | Kabir | clue_007 | deflect | Defensive | "So I'd left. That helps me, doesn't it?" | 2 |
-| Kabir | clue_014 | deflect | Angry | "Is a game of chess a crime?" | 3 |
+| Kabir | clue_014 | deflect | Angry | "Is a game of chess a crime? I was relieved to be sent away." | 3 |
 | Kabir | clue_015 | acknowledge | Breaking | "I don't know who it is." | 4 |
-| Kabir | clue_016 | acknowledge | Ashamed | "I was relieved to be sent away." | 3 |
+| Kabir | clue_016 | acknowledge | Ashamed | "I came late to the dinner." | 3 |
 | Nisha | clue_011 | conceal | Rigid | "It was a long time ago." | 2 |
 | Nisha | clue_018 | acknowledge | Cracking | "It's ours." | 4 |
 | Nisha | clue_019 | deflect | Controlled | "Forty people can open that cabinet." | 3 |

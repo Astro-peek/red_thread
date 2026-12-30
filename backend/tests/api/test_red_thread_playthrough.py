@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from .conftest import API, FakeLLMEngine, complete_interview, discover, err, new_session, ok, talk
+from .conftest import (
+    API, FakeLLMEngine, complete_interview, discover, err, json_reply, new_session, ok, talk,
+)
 
 ANAYA, KABIR, NISHA, RANA, DCOSTA, RATHORE, DUTT = (f"suspect_00{n}" for n in range(1, 8))
 
@@ -129,3 +131,82 @@ def test_the_sketch_reaches_the_culprit_as_a_reaction(live, engine):
     engine.prompts.clear()
     ok(talk(live, sid, DUTT, "Look at this face.", presented_clue_ids=["clue_050"]))
     assert "she had a good eye" in engine.prompts[0].lower()
+
+
+REACTION_HEADER = "[YOUR REACTION TO THE PRESENTED EVIDENCE]"
+
+
+def prompt_for(client, engine, sid: str, person: str, question: str, clues=()) -> str:
+    engine.prompts.clear()
+    ok(talk(client, sid, person, question, presented_clue_ids=list(clues)))
+    return engine.prompts[0]
+
+
+def reactions_in(prompt: str) -> str:
+    return prompt.split(REACTION_HEADER)[1].split("\n[")[0]
+
+
+def test_the_culprit_does_not_take_his_admission_back(live, engine):
+    sid = new_session(live)
+    play_to(live, sid, 9)
+    for clue in ("clue_047", "clue_050"):
+        ok(discover(live, sid, clue))
+    before = prompt_for(live, engine, sid, DUTT, "And this number?", ["clue_047"])
+    assert "Neel Bhasin" not in before and "confess" not in reactions_in(before)
+    prompt_for(live, engine, sid, DUTT, "Look at this face.", ["clue_050"])
+
+    # Without evidence the admitted fact stays usable, and a reply that says it is accepted.
+    engine.responder = lambda prompt: json_reply("Yes. I was Neel Bhasin before I was Samar Dutt.")
+    engine.prompts.clear()
+    reply = ok(talk(live, sid, DUTT, "Are you sure about that name?"))
+    assert "[fact_049]" in engine.prompts[0]
+    assert reply["is_fallback"] is False and "Neel Bhasin" in reply["npc_response"]
+
+    # With other evidence the admission is still his position, and nothing asks him to hide it.
+    engine.responder = lambda prompt: json_reply()
+    later = reactions_in(prompt_for(live, engine, sid, DUTT, "And this number?", ["clue_047"]))
+    assert "she had a good eye" in later.lower()
+    assert "fact_049" not in later and "any other name" not in later
+
+
+@pytest.mark.parametrize("clue, contradictions", [
+    ("clue_002", ("on Monday that",)),
+    ("clue_015", ("I went on Monday",)),
+    ("clue_016", ("sent you away", "from eight until midnight")),
+])
+def test_kabir_is_not_told_to_admit_and_deny_the_same_thing(live, engine, clue, contradictions):
+    """Until he is shown his fingerprints, he denies having seen his brother on Monday."""
+    sid = new_session(live)
+    play_to(live, sid, 4)
+    if clue != "clue_015":  # already collected on the way
+        ok(discover(live, sid, clue))
+    reactions = reactions_in(prompt_for(live, engine, sid, KABIR, "Explain this.", [clue]))
+    assert "on Sunday" in reactions
+    for line in (*contradictions, "9:15 PM"):
+        assert line not in reactions, line
+
+
+def test_kabir_corrects_his_alibi_only_after_he_is_shown_the_footage(live, engine):
+    sid = new_session(live)
+    play_to(live, sid, 4)
+    ok(discover(live, sid, "clue_016"))
+    question = "Where were you on Monday night?"
+    assert "[fact_021]" not in prompt_for(live, engine, sid, KABIR, question)
+    prompt_for(live, engine, sid, KABIR, "Explain this.", ["clue_016"])
+    assert "[fact_021]" in prompt_for(live, engine, sid, KABIR, question)
+
+
+def test_the_culprit_gives_his_false_alibi_without_being_shown_evidence(live, engine):
+    sid = new_session(live)
+    play_to(live, sid, 8)
+    prompt = prompt_for(live, engine, sid, DUTT, "Where was I on Monday night?")
+    assert "from 9:00 PM to 9:45 PM" in prompt
+
+
+def test_the_culprit_does_not_volunteer_which_day_he_got_the_files(live, engine):
+    sid = new_session(live)
+    play_to(live, sid, 8)
+    ok(discover(live, sid, "clue_022"))
+    assert "Wednesday onwards" not in prompt_for(live, engine, sid, DUTT, "When did you get the files?")
+    shown = prompt_for(live, engine, sid, DUTT, "How did you know?", ["clue_022"])
+    assert "Inspector Rana sends you" in shown and "Wednesday onwards" not in shown

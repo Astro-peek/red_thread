@@ -333,6 +333,7 @@ class AuthorizationService:
             item.clue_id: item for item in self._knowledge[suspect_id].evidence_reactions
         }
         delivered = set(state.completed_objective_ids)
+        admitted = self._admitted_fact_ids(state, suspect_id)
         resolved: list[ResolvedReaction] = []
         for clue_id in presented:
             reaction = by_clue.get(clue_id)
@@ -364,11 +365,21 @@ class AuthorizationService:
                         else tuple(f for f in reaction.reveals_fact_ids if f in authorized)
                     ),
                     conceal_fact_ids=tuple(
-                        f for f in reaction.conceals_fact_ids if f in authorized
+                        f for f in reaction.conceals_fact_ids if f in authorized and f not in admitted
                     ),
                 )
             )
         return tuple(resolved)
+
+    def _admitted_fact_ids(self, state: GameState, suspect_id: str) -> set[str]:
+        """Facts released by this suspect's delivered one-time reactions; they stay admitted."""
+        delivered = set(state.completed_objective_ids)
+        return {
+            fact_id
+            for reaction in self._knowledge[suspect_id].evidence_reactions
+            if reaction_marker(suspect_id, reaction.clue_id) in delivered
+            for fact_id in reaction.reveals_fact_ids
+        }
 
     def prepare_dialogue_turn(
         self,
@@ -393,6 +404,8 @@ class AuthorizationService:
         )
         # Authored statements remain in context on later turns, even when the
         # triggering clue is no longer presented or has fallen out of chat history.
+        # The limits belong to the admission and may state what the initial position
+        # denies, so they are held back until it is made.
         ongoing = []
         for authored in self._knowledge[suspect_id].evidence_reactions:
             if not authored.initial_position or authored.clue_id in presented:
@@ -402,11 +415,12 @@ class AuthorizationService:
                 suspect_id=suspect_id, clue_id=authored.clue_id,
                 reaction_type=authored.reaction_type, emotional_response=authored.emotional_response,
                 stated_position=authored.stated_position if changed else authored.initial_position,
-                limits=authored.limits, statement_change="none", alters_alibi=False,
+                limits=authored.limits if changed else "", statement_change="none", alters_alibi=False,
                 repeatable=True, is_repeat=changed, reveal_fact_ids=(), conceal_fact_ids=(),
             ))
         reactions = reactions + tuple(ongoing)
-        released = {f for r in reactions for f in r.reveal_fact_ids}
+        released = self._admitted_fact_ids(state, suspect_id)
+        released.update(f for r in reactions for f in r.reveal_fact_ids)
         return PreparedDialogueTurn(
             request=request,
             reactions=reactions,

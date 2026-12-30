@@ -77,7 +77,7 @@ npm run preview      # serve the production build locally
 | `localStorage` key | Contents |
 |---|---|
 | `red-thread-session-v2` | The backend `session_id` |
-| `red-thread-local-v3` | The Notes screen's journal, clue connections, dossier pins and recorded theory (client-only; never sent to the backend) |
+| `red-thread-local-v4` | The Notes screen's journal, clue connections, dossier pins and recorded theory (client-only; never sent to the backend) |
 
 Sessions live in backend memory. If the backend restarts, `GET /sessions/{id}` returns 404 and the app creates a new session automatically.
 
