@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-
+from .suspect_state import SuspectState
 from ._validation import require_id_tuple, require_optional_string, require_string
 
 __all__ = ["GameState"]
@@ -21,6 +21,7 @@ class GameState:
     status: str = "active"
     revision: int = 0
     schema_version: str = "1.0"
+    suspect_states: tuple[SuspectState, ...] = ()
 
     def __post_init__(self) -> None:
         for name in ("game_id", "case_id", "schema_version"):
@@ -44,3 +45,17 @@ class GameState:
             raise TypeError(f"'revision' must be an int, got {type(self.revision).__name__}.")
         if self.revision < 0:
             raise ValueError(f"'revision' must be a non-negative integer, got {self.revision}.")
+
+        if not isinstance(self.suspect_states, tuple):
+            raise TypeError("'suspect_states' must be a tuple.")
+
+        suspect_ids = set()
+
+        for suspect_state in self.suspect_states:
+            if not isinstance(suspect_state, SuspectState):
+                raise TypeError("Each item in 'suspect_states' must be a SuspectState.")
+
+            if suspect_state.suspect_id in suspect_ids:
+                raise ValueError(f"Duplicate suspect state: {suspect_state.suspect_id!r}.")
+
+            suspect_ids.add(suspect_state.suspect_id)

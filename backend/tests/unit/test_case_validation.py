@@ -138,3 +138,31 @@ def test_clue_without_fact_is_a_warning_not_an_error(case_001_data):
     )
     assert warning_found is True
     assert report.is_valid is True
+
+def test_in_scope_suspect_ids_are_stable(case_001_engine):
+    expected = {
+        "suspect_001": "Anaya Kapoor",
+        "suspect_002": "Kabir Malhotra",
+        "suspect_003": "Dr. Nisha Verma",
+    }
+
+    actual = {
+        suspect.suspect_id: suspect.name
+        for suspect in case_001_engine.list_suspects()
+        if suspect.suspect_id in expected
+    }
+
+    assert actual == expected
+
+
+def test_suspect_ids_must_be_unique(case_001_data):
+    first_suspect = case_001_data.suspects[0]
+
+    changed_data = replace(
+        case_001_data,
+        suspects=case_001_data.suspects + (first_suspect,),
+    )
+
+    report = validate_case_data(changed_data)
+
+    assert any(issue.code == "DUPLICATE_ID" for issue in report.errors)

@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 import uuid
 from dataclasses import dataclass, replace
-
+from shared.contracts.suspect_state import SuspectState
 from shared.contracts.dialogue import DialogueMessage
 from shared.contracts.errors import (
     ContractValidationError,
@@ -296,7 +296,41 @@ class GameStateManager:
                 session,
                 replace(state, interviewed_suspect_ids=state.interviewed_suspect_ids + (suspect_id,)),
             )
+    def update_suspect_state(self,game_id: str,suspect_state: SuspectState,expected_revision: int | None = None,
+    ) -> StateChange:
+        """Add or update one suspect's state within a game session."""
+        with self._lock:
+            session = self._load(game_id, expected_revision)
+            state = session.state
+            self._require_active(state)
 
+            self._engine.get_suspect(suspect_state.suspect_id)
+
+            existing = next(
+                (
+                    item for item in state.suspect_states
+                    if item.suspect_id == suspect_state.suspect_id
+                ),
+                None,
+            )
+
+            if existing == suspect_state:
+                return StateChange(state, False)
+
+            if existing is None:
+                updated_states = state.suspect_states + (suspect_state,)
+            else:
+                updated_states = tuple(
+                    suspect_state if item.suspect_id == suspect_state.suspect_id else item
+                    for item in state.suspect_states
+                )
+
+            new_state = self._save(
+                session,
+                replace(state, suspect_states=updated_states),
+            )
+
+            return StateChange(new_state, True)
     # ----------------------------------------------------------------- helpers
 
     def _advance(self, session: GameSession, candidate: GameState) -> StateChange:
