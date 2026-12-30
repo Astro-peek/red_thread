@@ -2,8 +2,8 @@
   "character_id": "player_detective",
   "name": "Aarav Mehra",
   "role": "detective",
-  "background": "Once regarded as one of the finest investigators in the department. Known for extraordinary observation, psychological profiling, unconventional interrogation techniques, and an ability to anticipate what people will do next. Strengths: observation, behavioural analysis, interrogation and reconstructing timelines. Weaknesses: grief, obsession, emotional volatility, and a tendency to interpret new evidence through the trauma of his family's murder.",
-  "personal_history": "Aarav had a loving wife, Lavanya, and a two-year-old daughter, Tara. He publicly humiliated the serial killer known as the Puppeteer in their first confrontation by predicting his next move. The Puppeteer disappeared after promising: \"You took away my identity. I'll take away everything that makes you human.\" Three days later Aarav came home to find Meera and Tara murdered. The killer was never caught. Eighteen months later the killer has returned.",
+  "background": "Once regarded as one of the finest investigators in the department. Known for extraordinary observation, psychological profiling, unconventional interrogation techniques, and an ability to anticipate what people will do next. Strengths: observation, behavioural analysis, interrogation and reconstructing timelines. Weaknesses: grief, obsession, emotional volatility, gaps in his memory, and a tendency to interpret new evidence through the loss of his family.",
+  "personal_history": "Aarav had a wife, Lavanya, and a daughter, Tara, whom he remembers as two years old. Eighteen months ago he predicted the Puppeteer's next move on live television. The Puppeteer promised to take away everything that made him human. Three days later Aarav came home to find that his family had been attacked. He collapsed, and lost his memory of that one night. Lavanya was murdered, he was told that Tara had died too, and the killer was never caught. In the fourteen months since he began to see Dr. Dutt his memory has slipped a little more each month. He believes that this is grief.",
   "personality": [
     "observant",
     "analytical",
@@ -14,28 +14,29 @@
   ],
   "motivations": [
     "Identify the killer and stop the three further deaths the Puppeteer has promised",
-    "Find the person who murdered his wife and daughter",
-    "Understand why Rishabh Malhotra had information about his family's murder",
-    "Keep his badge and active-duty status despite the department's fitness review"
+    "Find the person who murdered his wife",
+    "Understand why Rishabh Malhotra knew something about the night his family was attacked",
+    "Keep his badge despite the department's fitness review"
   ],
   "relationships": [
-    "Lavanya Mehra: his wife, murdered eighteen months before Day 1",
-    "Tara Mehra: his two-year-old daughter, murdered eighteen months before Day 1",
-    "The Puppeteer: serial killer who has fixated on him since their first confrontation",
-    "Department superiors: reviewing his psychological fitness and considering removing him from active duty within four days",
-    "Dr. Rishabh Malhotra: the victim of Case 001; the nature of any prior relationship with Aarav is not specified in the source"
+    "Lavanya Mehra: his wife, murdered eighteen months before Day 1. She sang a lullaby with one wrong note",
+    "Tara Mehra: his daughter, whom he believes is dead",
+    "Ira Sen: his junior for five months, who was about to leave the police until she saw his broadcast",
+    "Chief Devraj Rathore: his commanding officer and the nearest thing he has to a father",
+    "Dr. Samar Dutt: the therapist who runs his fitness review and gives him his sleeping tablets",
+    "Inspector Vivek Rana: a rival who believes he is unfit for duty",
+    "The Puppeteer: the killer who has fixed on him since the broadcast"
   ],
-  "current_situation": "Eighteen months after his family's murder, another murder has occurred and the killer's message is addressed to him: three people, three days, three mistakes. He has 72 hours to stop the next three murders and may have only a few days before his department removes him from active duty.",
-  "connection_to_case": "Rishabh Malhotra's murder is the first of the three murders the Puppeteer has announced. The note at the scene is addressed to Aarav and is in the handwriting of the killer who murdered his family. Rishabh appears to have had information about the night Aarav's family was murdered.",
+  "current_situation": "A psychologist Aarav barely knew has been found dead, with a card in the Puppeteer's handwriting beside him. A challenge has reached Aarav's phone. It calls Rishabh only the invitation, and promises three people, three days, three mistakes. He has 72 hours, until Friday at 7:00 AM.",
+  "connection_to_case": "The cards at the scene are addressed to Aarav, in the handwriting of the killer who destroyed his family. Rishabh had something to tell him about that night, and did not send it.",
   "narrative_constraints": [
-    "Aarav's name is Aarav Mehra. His age, rank, appearance and years of service are not specified in the source and must not be invented.",
-    "Established backstory: his wife Meera and daughter Tara were murdered by the Puppeteer eighteen months before Day 1, and the killer was never caught.",
-    "Intentionally undisclosed: whether Aarav was unknowingly part of the killer's psychological experiment from the beginning. Neither Aarav nor any dialogue may resolve or hint at an answer.",
-    "Intentionally undisclosed: what Rishabh knew about the night of the family murder, and who 'he' refers to in the unsent message.",
+    "Aarav's name is Aarav Mehra. His age, appearance and years of service are not specified and must not be invented.",
+    "Until the letter is found at the last stage, Aarav believes that Tara was two years old and is dead. Nothing he says may correct this earlier.",
+    "Aarav wears a red cord that Dr. Dutt tied on. He does not connect it to the case until Lantern House.",
+    "Aarav does not know the Puppeteer's identity and must not name one before the last stage.",
+    "Aarav does not remember that he once took part in a research project. He never saw the face of the man who ran it, and it was the first memory he lost after he began to see Dr. Dutt. This is revealed only in the debrief.",
     "Aarav's theories and suspicions are not canonical case facts. Canonical truth comes only from facts.json.",
-    "Aarav's grief may lead him to read evidence through his family's murder; he must not state conclusions the evidence does not support.",
-    "Do not assign Aarav any clinical diagnosis. The source describes only grief, obsession, emotional volatility and a pending psychological fitness review.",
-    "Aarav does not know the Puppeteer's identity and must not name one."
+    "Do not assign Aarav any clinical diagnosis."
   ],
   "schema_version": "1.0"
 }

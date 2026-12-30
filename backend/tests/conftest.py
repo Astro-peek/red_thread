@@ -13,9 +13,9 @@ from src.case_engine import CaseEngine
 from src.case_engine.loader import load_case_data
 from src.progression import ProgressionManager
 
-# Find the real case files inside this backend folder.
-BACKEND_FOLDER = Path(__file__).resolve().parents[1]
-CASE_DATA_FOLDER = BACKEND_FOLDER / "case_data"
+# A small frozen case (3 suspects) that the engine and API tests are written against.
+# The playable case has its own tests in tests/unit/test_red_thread_case.py.
+CASE_DATA_FOLDER = Path(__file__).resolve().parent / "fixtures" / "case_data"
 
 
 @pytest.fixture(scope="session")

@@ -14,6 +14,7 @@ from ..presenters import (
     present_conversations,
     present_message,
     present_next_stage,
+    present_session_suspect,
     present_stage,
     present_stages,
     present_state,
@@ -29,6 +30,7 @@ from ..schemas.responses import (
     ProgressionData,
     SessionCreated,
     SessionDeleted,
+    SuspectList,
     UnlocksData,
     ResolutionData,
     ResolutionFactItem,
@@ -42,6 +44,7 @@ from shared.contracts.accusation import (
     Accusation,
     AccusationVerdict,
 )
+from shared.contracts.game_state import GameState
 
 __all__ = ["GameService"]
 
@@ -64,8 +67,9 @@ class GameService:
         return self._registry.find_session(session_id)
 
     @staticmethod
-    def _require_npc(runtime: CaseRuntime, npc_id: str) -> None:
-        if not runtime.engine.case.has_suspect(npc_id):
+    def _require_npc(runtime: CaseRuntime, state: GameState, npc_id: str) -> None:
+        """Someone the player has not met yet gets the same answer as an unknown ID."""
+        if npc_id not in runtime.authorization.met_suspect_ids(state):
             raise ApiError(404, "NPC_NOT_FOUND", "The requested NPC does not exist")
 
     @staticmethod
@@ -95,9 +99,9 @@ class GameService:
     def history(
         self, session_id: str, npc_id: str | None, limit: int, offset: int
     ) -> HistoryData:
-        runtime, _ = self._session(session_id)
+        runtime, state = self._session(session_id)
         if npc_id is not None:
-            self._require_npc(runtime, npc_id)
+            self._require_npc(runtime, state, npc_id)
         messages = runtime.manager.get_dialogue_history(session_id)
         if npc_id is not None:
             wanted = conversation_id(npc_id)
@@ -110,6 +114,22 @@ class GameService:
             offset=offset,
             messages=[present_message(m) for m in page],
             conversations=present_conversations(messages),
+        )
+
+    # -------------------------------------------------------------------- suspects
+    def suspects(self, session_id: str) -> SuspectList:
+        """Everyone the player has met so far, and whether they can still be questioned."""
+        runtime, state = self._session(session_id)
+        auth = runtime.authorization
+        return SuspectList(
+            session_id=session_id,
+            revision=state.revision,
+            suspects=[
+                present_session_suspect(
+                    runtime.engine.get_suspect(s), auth.suspect_status(state, s)
+                )
+                for s in auth.met_suspect_ids(state)
+            ],
         )
 
     # ----------------------------------------------------------------------- clues
@@ -169,8 +189,8 @@ class GameService:
         as complete. This API requires that the suspect has actually answered the player at
         least ``interview_min_turns`` times in this session (``API_INTERVIEW_MIN_TURNS``).
         """
-        runtime, _ = self._session(session_id)
-        self._require_npc(runtime, suspect_id)
+        runtime, state = self._session(session_id)
+        self._require_npc(runtime, state, suspect_id)
         auth = runtime.authorization
         with self._guards.commit():
             before = runtime.manager.get_game_state(session_id)
@@ -257,7 +277,7 @@ class GameService:
                 present_clue_summary(engine.get_clue(c)) for c in state.discovered_clue_ids
             ],
             interviews_completed=list(state.interviewed_suspect_ids),
-            interviews_total=len(engine.case.suspect_ids),
+            interviews_total=len(runtime.authorization.met_suspect_ids(state)),
             conversations=present_conversations(history),
         )
     # -----------------------------------------------------------------
@@ -302,6 +322,15 @@ class GameService:
                     "CLUE_NOT_DISCOVERED",
                     "Only discovered clues can support an accusation",
                 )
+
+            if runtime.engine.case.has_suspect(suspect_id):
+                self._require_npc(runtime, state, suspect_id)
+                if not runtime.authorization.suspect_status(state, suspect_id).suspected:
+                    raise ApiError(
+                        403,
+                        "NOT_A_SUSPECT",
+                        "Nothing links this person to the case yet",
+                    )
 
             debrief = runtime.require_evaluator().evaluate(
                 Accusation(

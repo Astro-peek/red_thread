@@ -226,7 +226,7 @@ class AccusationEvaluator:
         )
 
     def _check_accusation(self, accusation: Accusation) -> None:
-        self._engine.get_suspect(accusation.suspect_id)
+        self._engine.get_suspect(accusation.suspect_id)  # rejects unknown suspects
         if accusation.motive_id not in {m.motive_id for m in self._resolution.motive_options}:
             raise ResourceNotFoundError(
                 f"Unknown motive id: {accusation.motive_id!r}.",

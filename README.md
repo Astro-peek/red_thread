@@ -11,7 +11,7 @@
 
 ## Overview
 
-Players investigate **Case 001: The Silent Witness** by collecting clues, unlocking investigation stages and interrogating three suspects in natural language.
+Players investigate **Case 001: The Silent Witness** by collecting clues, unlocking investigation stages and interrogating seven people in natural language. Some of them enter the story late, and some do not live to the end of it.
 
 Suspect replies come from a **local** LLM served by Ollama. The model never decides what is true or what a suspect may reveal:
 
@@ -24,7 +24,7 @@ Suspect replies come from a **local** LLM served by Ollama. The model never deci
 
 - **Sessions:** start, inspect and delete investigations. Every change bumps a `revision`; an optional `expected_revision` rejects conflicting updates (409).
 - **Clues and evidence board:** clues unlock through stages; witness statements unlock after their source suspect has been interviewed.
-- **Stage progression:** 5 stages for case_001, unlocked automatically when their required clues and interviews are complete.
+- **Stage progression:** 9 stages for case_001, unlocked automatically when their required clues and interviews are complete.
 - **NPC interrogation:** per-suspect known and secret facts. Presenting a discovered clue triggers scripted evidence reactions; one-time reactions fire once.
 - **Streamed replies:** suspects' answers appear word by word (about 2–3 s to the first words instead of 8–9 s for the whole reply on a laptop GPU), with every word leak-checked before it is shown.
 - **Reply safety:** robust JSON parsing, unauthorized citations stripped, hidden-fact leaks and "AI-speak" rejected, one retry, then a fallback line. The reply is re-validated at commit time.
@@ -176,6 +176,7 @@ Base path `/api/v1`. Full reference: [`backend/docs/api_documentation.md`](backe
 | POST | `/sessions` | Start a game: `{"case_id": "case_001"}` → 201 |
 | GET · DELETE | `/sessions/{id}` | Current state · delete session |
 | GET | `/sessions/{id}/history` · `/progress` | Conversation history (`npc_id`, `limit`, `offset`) · progress summary |
+| GET | `/sessions/{id}/suspects` | People met so far, and whether each is a suspect and can still be questioned |
 | GET | `/sessions/{id}/clues` · `/evidence` | Discovered clues · evidence board (collected and collectable) |
 | POST | `/sessions/{id}/clues/{clue_id}/discover` | Collect a clue (403 if locked) |
 | POST | `/sessions/{id}/dialogue` | Ask a suspect a question |

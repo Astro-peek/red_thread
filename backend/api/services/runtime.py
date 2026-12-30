@@ -38,6 +38,7 @@ class PublicCaseView:
     fact_ids: tuple[str, ...]
     clue_ids: tuple[str, ...]
     event_ids: tuple[str, ...]
+    suspect_ids: tuple[str, ...]  # people already met when the game starts
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,7 +75,12 @@ def _public_view(engine: CaseEngine, progression: ProgressionManager) -> PublicC
         for event in engine.list_timeline_events()
         if event.related_fact_ids and set(event.related_fact_ids) <= public_facts
     )
-    return PublicCaseView(fact_ids=fact_ids, clue_ids=clue_ids, event_ids=event_ids)
+    return PublicCaseView(
+        fact_ids=fact_ids,
+        clue_ids=clue_ids,
+        event_ids=event_ids,
+        suspect_ids=progression.authorization.met_suspect_ids(preview),
+    )
 
 
 def build_runtime(case_id: str, data_root: Path | None = None) -> CaseRuntime:

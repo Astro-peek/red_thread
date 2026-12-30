@@ -154,6 +154,15 @@ def test_build_turn_guard_allows_presented_clue_details() -> None:
     assert UNGROUNDED_DETAIL not in problems
 
 
+def test_production_turns_use_facts_their_suspect_knows() -> None:
+    """The hard-coded IDs only mean what the questions assume in the case they were written for."""
+    case_ctx = _load_case_context()
+    for turn in build_production_turns():
+        knowledge = case_ctx["knowledge_by_suspect"][turn.suspect_id]
+        permitted = {*knowledge["known_fact_ids"], *knowledge["secret_fact_ids"]}
+        assert set(turn.authorized_fact_ids) <= permitted, (turn.turn_id, turn.suspect_id)
+
+
 def test_build_production_turns_has_36_turns() -> None:
     turns = build_production_turns()
     assert len(turns) == 36

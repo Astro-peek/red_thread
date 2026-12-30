@@ -14,8 +14,11 @@ python -m pytest tests/api -q              # HTTP API only
 | `adversarial/` | The attack questions and the spoiler check used by `benchmarks/run_adversarial_suite.py`, with tests of that check. `api/test_dialogue_defense.py` uses the same check on a scripted model that leaks. | No |
 | `integration/` | Full pipeline with a scripted engine, the benchmark dashboard, and two live tests (`test_pipeline_ollama_integration.py`, `test_full_game_flow_ttft.py`). | Live tests only |
 
-Shared fixtures (`conftest.py`) load the real `case_data/case_001` files: `case_001_data`,
-`case_001_engine`, `case_001_progression` and `initial_game_state`.
+Shared fixtures (`conftest.py`) load a small frozen case from `fixtures/case_data/case_001`:
+`case_001_data`, `case_001_engine`, `case_001_progression` and `initial_game_state`. Engine and API
+tests use it, so editing the playable case does not break them. The playable case in
+`backend/case_data` is covered by `unit/test_red_thread_case.py` (authoring rules) and
+`api/test_red_thread_playthrough.py` (played from the first stage to the verdict).
 
 ## Live Ollama tests
 

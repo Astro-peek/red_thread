@@ -16,8 +16,11 @@ from .progression_rules import (
     stage_marker,
     unlocked_stage_ids,
 )
+from .suspect_availability import SuspectAvailability, SuspectStatus
 
 __all__ = [
+    "SuspectAvailability",
+    "SuspectStatus",
     "AuthorizationService",
     "FactAuthorization",
     "PreparedDialogueTurn",

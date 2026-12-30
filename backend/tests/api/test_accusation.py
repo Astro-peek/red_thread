@@ -4,9 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from src.case_engine.loader import DEFAULT_DATA_ROOT
 from src.game_state.state_repository import GameSession
-from .conftest import API, err, new_session, ok
+from .conftest import API, CASE_DATA_FOLDER, err, new_session, ok
 
 
 def seed_discovered_clues(client, session_id):
@@ -16,7 +15,7 @@ def seed_discovered_clues(client, session_id):
 
     state = replace(
         stored.state,
-        discovered_clue_ids=("clue_020", "clue_021", "clue_022"),
+        discovered_clue_ids=("clue_011", "clue_012", "clue_013"),
         revision=stored.revision + 1,
     )
 
@@ -33,8 +32,8 @@ def seed_discovered_clues(client, session_id):
 
 def accuse(client, session_id, **overrides):
     body = {
-        "suspect_id": "suspect_003",
-        "motive_id": "motive_hide_profiling_role",
+        "suspect_id": "suspect_002",
+        "motive_id": "motive_challenge_aarav",
         "supporting_clue_ids": [],
         "expected_revision": 0,
     }
@@ -50,19 +49,19 @@ def accuse(client, session_id, **overrides):
     "suspect,motive,verdict,status",
     [
         (
-            "suspect_003",
-            "motive_hide_profiling_role",
+            "suspect_002",
+            "motive_challenge_aarav",
             "perfect_conviction",
             "completed",
         ),
         (
-            "suspect_003",
+            "suspect_002",
             "motive_inheritance_dispute",
             "incomplete_case",
             "active",
         ),
         (
-            "suspect_001",
+            "suspect_003",
             "motive_hide_profiling_role",
             "wrongful_accusation",
             "failed",
@@ -78,7 +77,7 @@ def test_accusation_verdicts(client, suspect, motive, verdict, status):
         session_id,
         suspect_id=suspect,
         motive_id=motive,
-        supporting_clue_ids=["clue_020", "clue_021", "clue_022"],
+        supporting_clue_ids=["clue_011", "clue_012", "clue_013"],
         expected_revision=1,
     )
 
@@ -228,7 +227,7 @@ def test_accusation_after_completed_game_is_rejected(client):
         accuse(
             client,
             session_id,
-            supporting_clue_ids=["clue_020", "clue_021", "clue_022"],
+            supporting_clue_ids=["clue_011", "clue_012", "clue_013"],
             expected_revision=1,
         )
     )
@@ -282,7 +281,7 @@ def test_active_resolution_does_not_expose_timeline_or_facts(client):
 
 def test_accusation_uses_the_configured_case_folder(make_client, tmp_path):
     # In this copy of the case the culprit is somebody else.
-    shutil.copytree(DEFAULT_DATA_ROOT / "case_001", tmp_path / "case_001")
+    shutil.copytree(CASE_DATA_FOLDER / "case_001", tmp_path / "case_001")
     path = tmp_path / "case_001" / "resolution.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data["culprit_suspect_id"] = "suspect_001"
@@ -296,7 +295,7 @@ def test_accusation_uses_the_configured_case_folder(make_client, tmp_path):
             client,
             session_id,
             suspect_id="suspect_001",
-            supporting_clue_ids=["clue_020", "clue_021", "clue_022"],
+            supporting_clue_ids=["clue_011", "clue_012", "clue_013"],
             expected_revision=1,
         )
     )
@@ -305,7 +304,7 @@ def test_accusation_uses_the_configured_case_folder(make_client, tmp_path):
 
 
 def test_accusation_with_a_broken_resolution_is_a_server_error(make_client, tmp_path):
-    shutil.copytree(DEFAULT_DATA_ROOT / "case_001", tmp_path / "case_001")
+    shutil.copytree(CASE_DATA_FOLDER / "case_001", tmp_path / "case_001")
     (tmp_path / "case_001" / "resolution.json").write_text("{broken", encoding="utf-8")
     client = make_client(case_ids=("case_001",), case_data_root=tmp_path)
     session_id = new_session(client)

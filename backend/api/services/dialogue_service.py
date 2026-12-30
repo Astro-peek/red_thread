@@ -256,6 +256,8 @@ class DialogueService:
             raise ApiError(404, "NPC_NOT_FOUND", "The requested NPC does not exist")
         if expected_revision is not None and expected_revision != state.revision:
             raise revision_conflict(expected_revision, state.revision)
+        if state.status == "active":  # a finished game is reported as such further down
+            runtime.authorization.require_suspect_available(state, npc_id)
         # Anything not discovered gets the SAME answer, whether or not the clue exists, so a client
         # cannot use this endpoint to find out which clue IDs are real.
         if any(c not in state.discovered_clue_ids for c in presented_clue_ids):
@@ -367,7 +369,7 @@ def _reply_guard(
     """S3-VAL-02 / S3-VAL-03 context for one turn.
 
     Grounding (what the NPC may say): its revealable facts, the presented clues, its evidence
-    reaction, its profile and the public case brief with every suspect's name. Hidden (what
+    reaction, its profile and the public case brief with the name of everyone met so far. Hidden (what
     must not surface): facts the player has not unlocked at this stage plus the NPC's still
     concealed secrets. A missing or invalid ``guard_terms.json`` gives an unusable guard: the
     turn ends in a fallback line with ``VALIDATION_ERROR`` and no reply goes unchecked.
@@ -393,7 +395,7 @@ def _reply_guard(
         *profile,
         case.title,
         case.description,
-        *(s.name for s in engine.list_suspects()),
+        *(engine.get_suspect(s).name for s in runtime.authorization.met_suspect_ids(state)),
         *(f.statement for f in facts if f.fact_id in revealable),
         *(text for c in clues for text in (c.title, c.description)),
         *(text for r in prepared.reactions for text in (r.stated_position, r.statement_change)),

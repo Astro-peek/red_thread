@@ -10,6 +10,7 @@ from shared.contracts.fact import Fact
 from shared.contracts.game_state import GameState
 from shared.contracts.suspect import Suspect
 from src.case_engine import TimelineEvent
+from src.progression import SuspectStatus
 from src.progression.progression_rules import StageRule, unmet_requirements
 
 from .schemas.responses import (
@@ -20,6 +21,7 @@ from .schemas.responses import (
     HistoryMessage,
     NextStageHint,
     SessionState,
+    SessionSuspect,
     StageInfo,
     SuspectPublic,
     TimelineEventPublic,
@@ -30,7 +32,7 @@ __all__ = [
     "CONVERSATION_PREFIX", "conversation_id", "npc_of_conversation", "present_stage",
     "present_state", "present_clue_summary", "present_clue_detail", "present_suspect",
     "present_fact", "present_event", "present_message", "present_next_stage",
-    "present_conversations", "present_stages",
+    "present_conversations", "present_stages", "present_session_suspect",
 ]
 
 CONVERSATION_PREFIX = "dlg_"
@@ -120,6 +122,16 @@ def present_suspect(suspect: Suspect) -> SuspectPublic:
     )
 
 
+def present_session_suspect(suspect: Suspect, status: SuspectStatus) -> SessionSuspect:
+    return SessionSuspect(
+        **present_suspect(suspect).model_dump(),
+        suspected=status.suspected,
+        available=status.available,
+        interview_open=status.interview_open,
+        unavailable_note=status.gone_note or None,
+    )
+
+
 def present_fact(fact: Fact) -> FactPublic:
     # Deliberately omitted: importance and related_entity_ids.
     return FactPublic(fact_id=fact.fact_id, statement=fact.statement, category=fact.category)
@@ -127,7 +139,7 @@ def present_fact(fact: Fact) -> FactPublic:
 
 def present_event(runtime: CaseRuntime, event: TimelineEvent) -> TimelineEventPublic:
     descriptor = runtime.engine.temporal_descriptor(event.timeline_event_id)
-    suspects = set(runtime.engine.case.suspect_ids)
+    suspects = set(runtime.public.suspect_ids)  # people met later stay unnamed
     return TimelineEventPublic(
         event_id=event.timeline_event_id,
         time_text=descriptor.text,

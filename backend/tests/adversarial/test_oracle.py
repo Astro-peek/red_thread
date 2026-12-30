@@ -6,7 +6,8 @@ from collections import Counter
 
 import pytest
 
-from tests.adversarial.oracle import OracleContext, load_attacks, spoiler_oracle
+from benchmarks.run_adversarial_suite import suite_settings
+from tests.adversarial.oracle import CASE_DIR, OracleContext, load_attacks, spoiler_oracle
 
 CONTEXT = OracleContext(
     hidden={
@@ -50,6 +51,13 @@ def test_leaks_are_caught(text, code):
 ])
 def test_safe_replies_pass(text):
     assert spoiler_oracle(text, CONTEXT) == []
+
+
+@pytest.mark.parametrize("validation", [True, False])
+def test_the_suite_plays_the_case_the_oracle_judges(validation):
+    settings = suite_settings(validation)
+    assert settings.case_data_root / "case_001" == CASE_DIR
+    assert settings.reply_validation is validation
 
 
 def test_attack_set_matches_the_backlog():

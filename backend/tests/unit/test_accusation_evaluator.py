@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -22,16 +23,18 @@ from src.case_engine.accusation_evaluator import (
 )
 from src.case_engine.temporal import TemporalCertainty
 
+CASE_DATA_FOLDER = Path(__file__).resolve().parents[1] / "fixtures" / "case_data"
+
 
 @pytest.fixture(scope="module")
 def resolution(case_001_engine):
-    # The authored answer for the real case.
-    return load_canonical_resolution(case_001_engine)
+    # The authored answer for the frozen test case.
+    return load_canonical_resolution(case_001_engine, CASE_DATA_FOLDER)
 
 
 @pytest.fixture(scope="module")
 def evaluator(case_001_engine):
-    return AccusationEvaluator.from_engine(case_001_engine)
+    return AccusationEvaluator.from_engine(case_001_engine, CASE_DATA_FOLDER)
 
 
 @pytest.fixture
@@ -299,7 +302,7 @@ def test_same_accusation_twice_gives_an_identical_debrief(evaluator, resolution)
 
 def test_a_second_evaluator_gives_the_same_debrief(case_001_engine, evaluator, resolution):
     # Arrange: a separate evaluator loaded from the same files.
-    other = AccusationEvaluator.from_engine(case_001_engine)
+    other = AccusationEvaluator.from_engine(case_001_engine, CASE_DATA_FOLDER)
     partial = accuse(resolution, clue_ids=resolution.essential_clue_ids[:1])
 
     # Verify
@@ -405,7 +408,7 @@ def test_evaluator_refuses_a_resolution_that_does_not_fit_the_case(case_001_engi
 def test_real_resolution_matches_the_real_case(resolution, case_001_engine):
     # Verify: spot-check the main ids.
     assert resolution.case_id == case_001_engine.case_id
-    assert case_001_engine.case.has_suspect(resolution.culprit_suspect_id)
+    assert resolution.culprit_suspect_id == "suspect_002"
     assert set(resolution.accepted_motive_ids) < {o.motive_id for o in resolution.motive_options}
     assert all(case_001_engine.case.has_clue(c) for c in resolution.essential_clue_ids)
 
@@ -537,3 +540,10 @@ def test_from_engine_reads_the_resolution_from_the_given_data_root(
 
     # Verify
     assert "motive_extra" in {o.motive_id for o in evaluator.motive_options()}
+
+
+def test_only_the_culprit_is_correct_and_only_suspects_can_be_accused(evaluator, resolution):
+    assert evaluator.evaluate(accuse(resolution)).culprit_correct
+    with pytest.raises(ResourceNotFoundError):
+        evaluator.evaluate(accuse(resolution, suspect_id="entity_puppeteer"))
+    assert not evaluator.evaluate(accuse(resolution, suspect_id="suspect_003")).culprit_correct

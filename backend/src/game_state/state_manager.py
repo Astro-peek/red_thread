@@ -237,7 +237,8 @@ class GameStateManager:
                 reactions = authorization.resolve_evidence_reactions(
                     state, turn.request.suspect_id, turn.request.presented_clue_ids
                 )
-                if reactions != turn.reactions:
+                presented_reactions = tuple(r for r in turn.reactions if r.clue_id in turn.request.presented_clue_ids)
+                if reactions != presented_reactions:
                     raise StateConflictError(
                         "Evidence reactions no longer match the game state.",
                         code="DIALOGUE_TURN_STALE",
@@ -289,6 +290,7 @@ class GameStateManager:
             self._engine.get_suspect(suspect_id)
             if suspect_id in state.interviewed_suspect_ids:
                 return StateChange(state, False)
+            self._authorization.require_interview_open(state, suspect_id)
 
             return self._advance(
                 session,

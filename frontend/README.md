@@ -64,7 +64,7 @@ npm run preview      # serve the production build locally
 |---|---|
 | Start | `GET /cases`, `GET /cases/{case_id}` |
 | Session | `GET /sessions/{id}` (resume), otherwise `POST /sessions` |
-| Suspects, timeline | `GET /cases/{case_id}/suspects`, `GET /cases/{case_id}/timeline` |
+| Suspects, timeline | `GET /sessions/{id}/suspects` (reloaded as the case advances), `GET /cases/{case_id}/timeline` |
 | Interrogate | `POST /sessions/{id}/dialogue/stream` (falls back to `POST /sessions/{id}/dialogue` when streaming is switched off); `GET /sessions/{id}/history` to rebuild chats |
 | Finish an interview | `POST /sessions/{id}/interviews/{suspect_id}/complete` |
 | Evidence | `GET /sessions/{id}/evidence`; `POST /sessions/{id}/clues/{clue_id}/discover` |
@@ -76,8 +76,8 @@ npm run preview      # serve the production build locally
 
 | `localStorage` key | Contents |
 |---|---|
-| `red-thread-session-v1` | The backend `session_id` |
-| `red-thread-local-v3` | The Notes screen's journal, clue connections, dossier pins and recorded theory (client-only; never sent to the backend) |
+| `red-thread-session-v2` | The backend `session_id` |
+| `red-thread-local-v4` | The Notes screen's journal, clue connections, dossier pins and recorded theory (client-only; never sent to the backend) |
 
 Sessions live in backend memory. If the backend restarts, `GET /sessions/{id}` returns 404 and the app creates a new session automatically.
 

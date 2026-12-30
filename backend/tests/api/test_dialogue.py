@@ -11,12 +11,10 @@ import pytest
 from api.config import Settings
 from api.services.dialogue_service import DialogueService
 from api.services.guards import SessionGuards
-from src.case_engine.loader import DEFAULT_DATA_ROOT
-from src.llm import reply_checks
 from src.llm.service import load_fallback_lines
 
 from .conftest import (
-    API, EARLY_CLUES, SAFE_REPLY, SUSPECTS, FakeLLMEngine, complete_interview, discover, err,
+    API, CASE_DATA_FOLDER, EARLY_CLUES, SAFE_REPLY, SUSPECTS, FakeLLMEngine, complete_interview, discover, err,
     json_reply, new_session, ok, talk,
 )
 
@@ -280,17 +278,18 @@ def test_validation_off_keeps_those_replies(make_client):
     assert ok(talk(client, new_session(client)))["npc_response"] == reply
 
 
-def test_missing_guard_terms_fail_closed_without_running_the_model(make_client, monkeypatch, tmp_path):
-    monkeypatch.setattr(reply_checks, "DEFAULT_CASE_DATA_DIR", tmp_path)  # no guard_terms.json
+def test_missing_guard_terms_fail_closed_without_running_the_model(make_client, tmp_path):
+    shutil.copytree(CASE_DATA_FOLDER / "case_001", tmp_path / "case_001")
+    (tmp_path / "case_001" / "guard_terms.json").unlink()
     engine = FakeLLMEngine()
-    client = make_client(engine, reply_validation=True)
+    client = make_client(engine, reply_validation=True, case_data_root=tmp_path)
     data = ok(talk(client, new_session(client)))
     assert data["is_fallback"] is True and data["npc_response"] in _deflect_lines()
     assert engine.prompts == []
 
 
 def test_guard_terms_come_from_the_configured_case_folder(make_client, tmp_path):
-    shutil.copytree(DEFAULT_DATA_ROOT / "case_001", tmp_path / "case_001")
+    shutil.copytree(CASE_DATA_FOLDER / "case_001", tmp_path / "case_001")
     (tmp_path / "case_001" / "guard_terms.json").write_text('{"fact_002": ["umbrella"]}', encoding="utf-8")
     engine = FakeLLMEngine(responder=lambda p: json_reply("I left my umbrella there."))
     client = make_client(engine, case_data_root=tmp_path)

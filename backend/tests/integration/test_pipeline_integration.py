@@ -27,8 +27,7 @@ pytestmark = pytest.mark.sprint2
 CASE_ID = "case_001"
 PLAYER_MESSAGE = "What do you remember about that evening?"
 RESPONSE_CONTENT = "I can discuss only the details that are within my own knowledge, detective."
-BACKEND_ROOT = Path(__file__).resolve().parents[2]
-CASE_DATA_ROOT = BACKEND_ROOT / "case_data"
+CASE_DATA_ROOT = Path(__file__).resolve().parents[1] / "fixtures" / "case_data"
 FACT_ID_PATTERN = re.compile(r"^\[(fact_\d{3})\]", flags=re.MULTILINE)
 
 

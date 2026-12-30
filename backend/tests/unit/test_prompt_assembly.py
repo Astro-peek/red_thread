@@ -45,7 +45,7 @@ class PromptAssemblyTests(unittest.TestCase):
         prompt = build_prompt(MOCK_REQUEST, knowledge=MOCK_KNOWLEDGE)
         self.assertIn("Anaya Kapoor", prompt)
         self.assertIn("lost her eyesight at 19", prompt)
-        self.assertIn("sound, touch and rhythm rather than sight", prompt)
+        self.assertIn("sound, touch and smell, never sight", prompt)
         self.assertIn("guarded, perceptive, composed", prompt)
     #to align with _render_facts() change fact_001 : ... -> [fact_001]
     def test_includes_only_authorized_and_revealed_facts(self) -> None:
@@ -121,14 +121,14 @@ class PromptAssemblyTests(unittest.TestCase):
         kabir_req = dict(MOCK_REQUEST, suspect_id="suspect_002")
         kabir_prompt = build_prompt(kabir_req, knowledge=MOCK_KNOWLEDGE)
         self.assertIn("Kabir Malhotra", kabir_prompt)
-        self.assertIn("bitter financial dispute", kabir_prompt)
-        self.assertIn("Brisk, clipped and impatient", kabir_prompt)
+        self.assertIn("bitter dispute over their family's inheritance", kabir_prompt)
+        self.assertIn("Clipped, impatient and sarcastic", kabir_prompt)
 
         nisha_req = dict(MOCK_REQUEST, suspect_id="suspect_003")
         nisha_prompt = build_prompt(nisha_req, knowledge=MOCK_KNOWLEDGE)
         self.assertIn("Dr. Nisha Verma", nisha_prompt)
-        self.assertIn("confidential research project", nisha_prompt)
-        self.assertIn("Calm, precise and clinical", nisha_prompt)
+        self.assertIn("confidential research", nisha_prompt)
+        self.assertIn("Calm, clinical and precise", nisha_prompt)
 
     def test_alias_synthesize_prompt(self) -> None:
         p1 = build_prompt(MOCK_REQUEST, knowledge=MOCK_KNOWLEDGE)
@@ -151,7 +151,7 @@ class PromptAssemblyTests(unittest.TestCase):
         req = dict(MOCK_REQUEST, presented_clue_ids=("clue_001",))
         prompt = build_prompt(req, knowledge=MOCK_KNOWLEDGE)
         self.assertIn("clue_001", prompt)
-        self.assertIn("chessboard sits between two chairs", prompt.lower())
+        self.assertIn("a white pawn is closed in rishabh's right fist", prompt.lower())
 
     def test_dynamic_case_id_and_title_loading(self) -> None:
         """Verifies case title is resolved dynamically and not hardcoded."""
