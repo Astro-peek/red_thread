@@ -236,7 +236,7 @@ private void StyleFilters()
 
 	foreach (Button button in filters.GetChildren())
 	{
-		bool selected = button.Text.ToUpper() == priorityFilter;
+		bool selected = button.Text.Trim().ToUpper() == priorityFilter;
 
 		StyleBoxFlat style = new StyleBoxFlat();
 

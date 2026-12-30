@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -10,33 +9,36 @@ using System.Text.RegularExpressions;
 namespace CibOffice.UI;
 
 /// <summary>
-/// Read-only view model loader reading directly from the repository's supplied case data
-/// (../backend/case_data/case_001) — zero duplicated data, zero validation rules, zero API wiring.
+/// Read-only view model loader reading from bundled project case data
+/// (res://data/case_001) — zero validation rules, zero API wiring.
+/// Only clues present in discovered_clue_ids (or collected in WorkstationState) are exposed.
 /// </summary>
 public sealed class CaseArchiveData
 {
+    public const string DefaultResourceDir = "res://data/case_001";
+
     public string SourceDirectory { get; private set; } = "";
     public CaseRecord CaseInfo { get; private set; } = new();
     public List<ClueEntry> Clues { get; private set; } = new();
     public List<TimelineEntry> Events { get; private set; } = new();
     public Dictionary<string, string> EntityNames { get; private set; } = new();
 
-    public static CaseArchiveData LoadFromSuppliedData()
+    public static CaseArchiveData LoadFromSuppliedData(
+        IEnumerable<string> discoveredClueIds = null,
+        WorkstationState fallbackState = null,
+        string resourceDir = DefaultResourceDir)
     {
         var data = new CaseArchiveData();
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
-        string projectRoot = ProjectSettings.GlobalizePath("res://");
-        string suppliedDir = Path.GetFullPath(Path.Combine(projectRoot, "..", "backend", "case_data", "case_001"));
+        string suppliedDir = string.IsNullOrWhiteSpace(resourceDir)
+            ? DefaultResourceDir
+            : resourceDir.TrimEnd('/');
         data.SourceDirectory = suppliedDir;
 
-        if (!Directory.Exists(suppliedDir))
-        {
-            GD.PushError($"CaseArchiveData: Supplied case data directory not found at '{suppliedDir}'.");
-            return data;
-        }
+        var discoveredSet = ResolveDiscoveredClueIds(discoveredClueIds, fallbackState);
 
-        string caseJson = ReadText(Path.Combine(suppliedDir, "case.json"));
+        string caseJson = ReadText($"{suppliedDir}/case.json");
         if (!string.IsNullOrEmpty(caseJson))
             data.CaseInfo = JsonSerializer.Deserialize<CaseRecord>(caseJson, options) ?? new CaseRecord();
 
@@ -48,7 +50,7 @@ public sealed class CaseArchiveData
         data.EntityNames["entity_meera_mehra"] = "Lavanya Mehra";
         data.EntityNames["entity_tara_mehra"] = "Tara Mehra";
 
-        string suspectsJson = ReadText(Path.Combine(suppliedDir, "suspects.json"));
+        string suspectsJson = ReadText($"{suppliedDir}/suspects.json");
         if (!string.IsNullOrEmpty(suspectsJson))
         {
             var suspects = JsonSerializer.Deserialize<List<SuspectRecord>>(suspectsJson, options) ?? new();
@@ -59,7 +61,7 @@ public sealed class CaseArchiveData
             }
         }
 
-        string timelineJson = ReadText(Path.Combine(suppliedDir, "timeline.json"));
+        string timelineJson = ReadText($"{suppliedDir}/timeline.json");
         if (!string.IsNullOrEmpty(timelineJson))
         {
             var rawEvents = JsonSerializer.Deserialize<List<TimelineRecord>>(timelineJson, options) ?? new();
@@ -86,13 +88,17 @@ public sealed class CaseArchiveData
             }
         }
 
-        string cluesJson = ReadText(Path.Combine(suppliedDir, "clues.json"));
+        string cluesJson = ReadText($"{suppliedDir}/clues.json");
         if (!string.IsNullOrEmpty(cluesJson))
         {
             var rawClues = JsonSerializer.Deserialize<List<ClueRecord>>(cluesJson, options) ?? new();
             for (int i = 0; i < rawClues.Count; i++)
             {
                 var c = rawClues[i];
+                string clueId = c.ClueId ?? $"clue_{i + 1:000}";
+                if (!discoveredSet.Contains(clueId))
+                    continue;
+
                 var facts = new HashSet<string>(c.RelatedFactIds ?? new());
                 var linkedEvents = data.Events
                     .Where(e => e.RelatedFactIds.Any(facts.Contains))
@@ -109,7 +115,7 @@ public sealed class CaseArchiveData
                     OriginalIndex = i,
                     ChronoOrder = chronoOrder,
                     ChronoLabel = chronoLabel,
-                    ClueId = c.ClueId ?? $"clue_{i + 1:000}",
+                    ClueId = clueId,
                     Title = c.Title ?? "Untitled Evidence",
                     Description = c.Description ?? "",
                     ClueType = c.ClueType ?? "unknown",
@@ -140,14 +146,43 @@ public sealed class CaseArchiveData
         return EntityNames.TryGetValue(entityId, out string name) ? name : entityId;
     }
 
-    private static string ReadText(string fullPath)
+    private static HashSet<string> ResolveDiscoveredClueIds(
+        IEnumerable<string> backendDiscoveredClueIds,
+        WorkstationState fallbackState)
     {
-        if (!File.Exists(fullPath))
+        if (backendDiscoveredClueIds != null)
         {
-            GD.PushWarning($"CaseArchiveData: Missing supplied data file '{fullPath}'");
+            return new HashSet<string>(
+                backendDiscoveredClueIds.Where(id => !string.IsNullOrWhiteSpace(id)),
+                StringComparer.OrdinalIgnoreCase);
+        }
+
+        if (fallbackState != null)
+        {
+            return new HashSet<string>(
+                fallbackState.Clues
+                    .Where(c => c.Collected && !string.IsNullOrWhiteSpace(c.ClueId))
+                    .Select(c => c.ClueId),
+                StringComparer.OrdinalIgnoreCase);
+        }
+
+        return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static string ReadText(string resPath)
+    {
+        if (!FileAccess.FileExists(resPath))
+        {
+            GD.PushWarning($"CaseArchiveData: Missing bundled data file '{resPath}'");
             return "";
         }
-        return File.ReadAllText(fullPath);
+        using var file = FileAccess.Open(resPath, FileAccess.ModeFlags.Read);
+        if (file == null)
+        {
+            GD.PushWarning($"CaseArchiveData: Failed to open '{resPath}' ({FileAccess.GetOpenError()})");
+            return "";
+        }
+        return file.GetAsText();
     }
 
     private static (string Headline, List<string> Bullets) SplitEventSentences(string text)

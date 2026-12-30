@@ -2,6 +2,8 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 /// <summary>
 /// Shared CIB investigation data store and workstation UI/navigation state autoload (RT-023-08 & RT-023-12).
@@ -63,6 +65,7 @@ public partial class WorkstationState : Node
         public string Title { get; set; } = "";
         public string Priority { get; set; } = "MEDIUM";
         public string Status { get; set; } = "PENDING";
+        public string PreviousStatus { get; set; } = "PENDING";
         public string Category { get; set; } = "";
         public string Detail { get; set; } = "";
         public string RelatedTarget { get; set; } = "";
@@ -115,9 +118,20 @@ public partial class WorkstationState : Node
 
     private readonly Dictionary<string, bool> _roomFlags = new();
 
+    public const string DefaultLeadSavePath = "user://leads_state.json";
+
+    private sealed class LeadSaveEntry
+    {
+        [JsonPropertyName("lead_id")] public string LeadId { get; set; } = "";
+        [JsonPropertyName("status")] public string Status { get; set; } = "";
+        [JsonPropertyName("previous_status")] public string PreviousStatus { get; set; }
+        [JsonPropertyName("completed")] public bool Completed { get; set; }
+    }
+
     public override void _Ready()
     {
         SeedMockCase001();
+        LoadLeadStates();
     }
 
     public void SeedMockCase001()
@@ -279,10 +293,84 @@ public partial class WorkstationState : Node
         var lead = Leads.FirstOrDefault(l => l.LeadId == leadId);
         if (lead == null)
             return;
-        lead.Completed = !lead.Completed;
-        lead.Status = lead.Completed ? "COMPLETED" : "PENDING";
+        if (!lead.Completed)
+        {
+            lead.PreviousStatus = NormalizePendingStatus(lead.Status);
+            lead.Completed = true;
+            lead.Status = "COMPLETED";
+        }
+        else
+        {
+            lead.Completed = false;
+            lead.Status = NormalizePendingStatus(lead.PreviousStatus);
+        }
+        SaveLeadStates();
         EmitSignal(SignalName.DataChanged);
     }
+
+    public void SaveLeadStates(string path = DefaultLeadSavePath)
+    {
+        var payload = Leads.Select(l => new LeadSaveEntry
+        {
+            LeadId = l.LeadId,
+            Status = l.Status,
+            PreviousStatus = NormalizePendingStatus(l.PreviousStatus),
+            Completed = l.Completed
+        }).ToList();
+
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Write);
+        if (file == null)
+        {
+            GD.PushWarning($"WorkstationState: Failed to save leads to '{path}' ({FileAccess.GetOpenError()})");
+            return;
+        }
+        file.StoreString(JsonSerializer.Serialize(payload));
+        EmitSignal(SignalName.StatePersisted);
+    }
+
+    public void LoadLeadStates(string path = DefaultLeadSavePath)
+    {
+        if (!FileAccess.FileExists(path))
+            return;
+
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        if (file == null)
+        {
+            GD.PushWarning($"WorkstationState: Failed to load leads from '{path}' ({FileAccess.GetOpenError()})");
+            return;
+        }
+
+        List<LeadSaveEntry> saved;
+        try
+        {
+            saved = JsonSerializer.Deserialize<List<LeadSaveEntry>>(file.GetAsText());
+        }
+        catch (JsonException ex)
+        {
+            GD.PushWarning($"WorkstationState: Invalid lead save JSON in '{path}': {ex.Message}");
+            return;
+        }
+
+        if (saved == null)
+            return;
+
+        foreach (var entry in saved)
+        {
+            var lead = Leads.FirstOrDefault(l => l.LeadId == entry.LeadId);
+            if (lead == null)
+                continue;
+            lead.Completed = entry.Completed;
+            lead.PreviousStatus = NormalizePendingStatus(entry.PreviousStatus);
+            lead.Status = entry.Completed
+                ? "COMPLETED"
+                : (string.IsNullOrWhiteSpace(entry.Status) || entry.Status == "COMPLETED"
+                    ? lead.PreviousStatus
+                    : entry.Status);
+        }
+    }
+
+    private static string NormalizePendingStatus(string status)
+        => string.IsNullOrWhiteSpace(status) || status == "COMPLETED" ? "PENDING" : status;
 
     public SuspectEntry GetSuspect(string suspectId)
         => Suspects.FirstOrDefault(s => s.SuspectId == suspectId) ?? Suspects.FirstOrDefault();

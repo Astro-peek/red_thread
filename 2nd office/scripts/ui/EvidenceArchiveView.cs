@@ -6,7 +6,7 @@ using System.Linq;
 
 /// <summary>
 /// Evidence Archive & Investigation Timeline UI (RT-023-09).
-/// Reads directly from supplied repository case data (../backend/case_data/case_001).
+/// Reads from bundled case data (res://data/case_001).
 /// - Archive tab: blueprint-teal detective clue grid + right dossier inspector with Previous/Next.
 /// - Timeline tab: numbered chronological reconstruction spine + right linked-evidence sidebar.
 /// </summary>
@@ -65,6 +65,7 @@ public partial class EvidenceArchiveView : CanvasLayer
     private LineEdit _searchInput;
     private HBoxContainer _filterBar;
     private Label _subtitleLabel;
+    private Label _caseBadgeLabel;
     private Label _footerLabel;
 
     // Archive body nodes
@@ -93,7 +94,8 @@ public partial class EvidenceArchiveView : CanvasLayer
     public override void _Ready()
     {
         Layer = 40;
-        _data = CaseArchiveData.LoadFromSuppliedData();
+        var ws = GetNodeOrNull<WorkstationState>("/root/WorkstationState");
+        _data = CaseArchiveData.LoadFromSuppliedData(fallbackState: ws);
         _activeTab = DefaultTab;
 
         if (_data.Clues.Count > 0)
@@ -197,12 +199,24 @@ public partial class EvidenceArchiveView : CanvasLayer
         {
             _selectedEventId = focusEventId;
             _selectedEra = "All";
-            _searchQuery = "";
-            if (_searchInput != null) _searchInput.Text = "";
         }
         SetOpen(true);
         RefreshAll();
     }
+
+    public void SetDiscoveredClueIds(IEnumerable<string> discoveredClueIds)
+    {
+        var ws = GetNodeOrNull<WorkstationState>("/root/WorkstationState");
+        _data = CaseArchiveData.LoadFromSuppliedData(discoveredClueIds, ws);
+        if (!_data.Clues.Any(c => c.ClueId == _selectedClueId))
+            _selectedClueId = _data.Clues.OrderBy(c => c.ChronoOrder).ThenBy(c => c.OriginalIndex).FirstOrDefault()?.ClueId ?? "";
+        if (_caseBadgeLabel != null)
+            _caseBadgeLabel.Text = FormatCaseBadgeText();
+        RefreshAll();
+    }
+
+    private string FormatCaseBadgeText()
+        => $"{_data.CaseInfo.Title.ToUpperInvariant()}  ·  {_data.Clues.Count} CLUES  ·  {_data.Events.Count} EVENTS";
 
     public void Close() => SetOpen(false);
 
@@ -312,7 +326,9 @@ public partial class EvidenceArchiveView : CanvasLayer
         var topSpacer = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         topBar.AddChild(topSpacer);
 
-        topBar.AddChild(MakeBadge($"{_data.CaseInfo.Title.ToUpperInvariant()}  ·  {_data.Clues.Count} CLUES  ·  {_data.Events.Count} EVENTS", ColGold));
+        var caseBadge = MakeBadge(FormatCaseBadgeText(), ColGold);
+        _caseBadgeLabel = caseBadge.GetChild<Label>(0);
+        topBar.AddChild(caseBadge);
 
         var closeBtn = MakeButton("X", new Color(0.14f, 0.22f, 0.23f), ColFrameBorder, ColCream, 13, 16, padX: 11, padY: 5);
         closeBtn.CustomMinimumSize = new Vector2(32, 32);
@@ -563,7 +579,7 @@ public partial class EvidenceArchiveView : CanvasLayer
             var selected = clues.FirstOrDefault(c => c.ClueId == _selectedClueId) ?? clues.FirstOrDefault();
             if (selected != null) _selectedClueId = selected.ClueId;
             RebuildInspector(selected);
-            _footerLabel.Text = $"Showing {clues.Count} of {_data.Clues.Count} evidence items  ·  Source: backend/case_data/case_001  ·  Arrow keys / Esc supported";
+            _footerLabel.Text = $"Showing {clues.Count} of {_data.Clues.Count} evidence items  ·  Source: res://data/case_001  ·  Arrow keys / Esc supported";
         }
         else
         {
@@ -732,7 +748,7 @@ public partial class EvidenceArchiveView : CanvasLayer
         ClearChildren(_inspectorContent);
         if (clue == null)
         {
-            _inspectorContent.AddChild(MakeLabel("No evidence matches the current filter.", 13, ColMuted));
+            _inspectorContent.AddChild(MakeLabel(_data.Clues.Count == 0 ? "No evidence discovered yet." : "No evidence matches the current filter.", 13, ColMuted));
             _btnPrev.Disabled = true;
             _btnNext.Disabled = true;
             return;
@@ -1037,14 +1053,6 @@ public partial class EvidenceArchiveView : CanvasLayer
         IEnumerable<TimelineEntry> q = _data.Events;
         if (_selectedEra != "All")
             q = q.Where(e => e.Era == _selectedEra);
-        if (!string.IsNullOrEmpty(_searchQuery))
-        {
-            string s = _searchQuery.ToLowerInvariant();
-            q = q.Where(e =>
-                e.Description.ToLowerInvariant().Contains(s) ||
-                e.Timestamp.ToLowerInvariant().Contains(s) ||
-                e.InvolvedEntityIds.Any(id => _data.ResolveEntityName(id).ToLowerInvariant().Contains(s)));
-        }
         q = _oldestFirst ? q.OrderBy(e => e.OrderIndex) : q.OrderByDescending(e => e.OrderIndex);
         return q.ToList();
     }
