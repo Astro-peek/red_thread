@@ -123,7 +123,7 @@ All paths below are relative to `/api/v1`.
 | GET | `/health/ready` | Component readiness |
 | GET | `/cases` | List playable cases |
 | GET | `/cases/{case_id}` | Case metadata |
-| GET | `/cases/{case_id}/suspects` | Public suspect profiles |
+| GET | `/cases/{case_id}/suspects` | Public profiles of the people known at the start |
 | GET | `/cases/{case_id}/clues` | Start-of-case clue summaries |
 | GET | `/cases/{case_id}/facts` | Public background facts |
 | GET | `/cases/{case_id}/timeline` | Public backstory timeline |
@@ -133,6 +133,7 @@ All paths below are relative to `/api/v1`.
 | DELETE | `/sessions/{session_id}` | Delete session and history |
 | GET | `/sessions/{session_id}/history` | Read dialogue history |
 | GET | `/sessions/{session_id}/progress` | Read progress summary |
+| GET | `/sessions/{session_id}/suspects` | List the people met so far |
 | POST | `/sessions/{session_id}/dialogue` | Submit NPC dialogue turn |
 | POST | `/sessions/{session_id}/dialogue/stream` | Stream NPC reply using SSE (when enabled) |
 | GET | `/sessions/{session_id}/clues` | List discovered clues |
@@ -226,6 +227,18 @@ Optional query parameters:
 ### Progress summary – `GET /sessions/{session_id}/progress`
  
 Returns the session's progress summary, discovered information and conversation/interview progress.
+
+### People met so far – `GET /sessions/{session_id}/suspects`
+
+Returns `{session_id, revision, suspects}`. The list grows as the case moves on, so reload it after a stage change. Each
+item has the public profile fields of `GET /cases/{case_id}/suspects`, plus:
+
+- `suspected`: `false` while the person is only a contact. They cannot be accused yet (`403 NOT_A_SUSPECT`).
+- `available`: `false` once the person can no longer be questioned (`409 SUSPECT_GONE`). Their chat can still be read.
+- `interview_open`: `false` while the interview cannot be completed yet (`409 INTERVIEW_NOT_OPEN`).
+- `unavailable_note`: why the person is gone, or `null`.
+
+Someone the player has not met gets the same `404 NPC_NOT_FOUND` as an unknown ID.
  
 ## 7. NPC dialogue
  
@@ -432,14 +445,14 @@ The repository's current `main` branch includes the accusation routes and determ
  
 ### `POST /sessions/{session_id}/accuse`
  
-Submits an accusation for deterministic evaluation. Obtain valid motive IDs from `GET /cases/{case_id}/motive-options`; for `case_001`, `motive_inheritance_dispute` is an example of a real option.
+Submits an accusation for deterministic evaluation. Obtain valid motive IDs from `GET /cases/{case_id}/motive-options`; for `case_001`, `motive_inheritance` is an example of a real option.
  
 Request:
  
 ```json
 {
   "suspect_id": "suspect_001",
-  "motive_id": "motive_inheritance_dispute",
+  "motive_id": "motive_inheritance",
   "supporting_clue_ids": ["clue_001", "clue_002"],
   "expected_revision": 5
 }
@@ -472,7 +485,7 @@ The precise response schema is defined by `ResolutionData` in `backend/api/schem
  
 POST body: `{suspect_id, motive_id, supporting_clue_ids, expected_revision?}`. `motive_id` comes from
 `GET /cases/{case_id}/motive-options`. The clues must already be discovered and listed once each. An accusation can be
-made at any stage.
+made at any stage, against anyone who is a suspect by then.
  
 The verdict comes only from the case's `resolution.json`; the LLM is not involved.
  
@@ -490,13 +503,14 @@ The verdict comes only from the case's `resolution.json`; the LLM is not involve
 * After the end, dialogue, discoveries and further accusations answer `409 GAME_NOT_ACTIVE`. Reading the session, its
   history and resolution still works, and notes can still be saved.
 * A counted accusation raises the session `revision` by 1. A refused one changes nothing and uses no attempt.
-* Errors: unknown suspect or motive `404 RESOURCE_NOT_FOUND`, undiscovered clue `403 CLUE_NOT_DISCOVERED`, repeated clue
+* Errors: unknown suspect or motive `404 RESOURCE_NOT_FOUND`, a person not met yet `404 NPC_NOT_FOUND`, a person who is
+  only a contact so far `403 NOT_A_SUSPECT`, undiscovered clue `403 CLUE_NOT_DISCOVERED`, repeated clue
   `422 REQUEST_VALIDATION_ERROR`, stale revision `409 REVISION_CONFLICT`.
  
 ```bash
 curl $BASE/cases/case_001/motive-options
 curl -X POST $BASE/sessions/$SID/accuse -H 'Content-Type: application/json' \
-  -d '{"suspect_id":"suspect_001","motive_id":"motive_inheritance_dispute","supporting_clue_ids":["clue_001"]}'
+  -d '{"suspect_id":"suspect_001","motive_id":"motive_inheritance","supporting_clue_ids":["clue_001"]}'
 curl $BASE/sessions/$SID/resolution
 ```
  
@@ -506,10 +520,10 @@ curl $BASE/sessions/$SID/resolution
 |---|---|
 | 200 / 201 | Success / session created |
 | 400 | `INVALID_JSON`, `INVALID_REQUEST` |
-| 403 | `CLUE_LOCKED`, `CLUE_NOT_DISCOVERED`, `ACCESS_DENIED` (progression rules said no) |
+| 403 | `CLUE_LOCKED`, `CLUE_NOT_DISCOVERED`, `NOT_A_SUSPECT`, `ACCESS_DENIED` (progression rules said no) |
 | 404 | Unknown case/session/NPC/clue/route |
 | 405 / 413 | Wrong method / body too large |
-| 409 | `REVISION_CONFLICT`, `NOTES_REVISION_CONFLICT`, `DIALOGUE_TURN_IN_PROGRESS`, `DIALOGUE_TURN_STALE`, `INTERVIEW_NOT_READY`, `GAME_NOT_ACTIVE` |
+| 409 | `REVISION_CONFLICT`, `NOTES_REVISION_CONFLICT`, `DIALOGUE_TURN_IN_PROGRESS`, `DIALOGUE_TURN_STALE`, `INTERVIEW_NOT_READY`, `INTERVIEW_NOT_OPEN`, `SUSPECT_GONE`, `GAME_NOT_ACTIVE` |
 | 422 | `REQUEST_VALIDATION_ERROR` (details list `field: reason`) |
 | 500 | `RESOLUTION_UNAVAILABLE` (the case's `resolution.json` is missing or invalid), `SESSION_STATE_INVALID`, `INTERNAL_ERROR` (no stack traces, paths or internals are ever returned) |
 | 503 | `NOT_READY`, `LLM_UNAVAILABLE`, `LLM_TIMEOUT`, `LLM_NOT_CONFIGURED` |
@@ -517,7 +531,8 @@ curl $BASE/sessions/$SID/resolution
 ### Error codes
 `SESSION_NOT_FOUND`, `CASE_NOT_FOUND`, `NPC_NOT_FOUND`, `CLUE_NOT_FOUND`, `RESOURCE_NOT_FOUND`, `ROUTE_NOT_FOUND`,
 `METHOD_NOT_ALLOWED`, `CLUE_LOCKED`, `CLUE_NOT_DISCOVERED`, `ACCESS_DENIED`, `REVISION_CONFLICT`,
-`NOTES_REVISION_CONFLICT`, `DIALOGUE_TURN_IN_PROGRESS`, `DIALOGUE_TURN_STALE`, `INTERVIEW_NOT_READY`, `GAME_NOT_ACTIVE`,
+`NOTES_REVISION_CONFLICT`, `DIALOGUE_TURN_IN_PROGRESS`, `DIALOGUE_TURN_STALE`, `INTERVIEW_NOT_READY`, `INTERVIEW_NOT_OPEN`,
+`SUSPECT_GONE`, `NOT_A_SUSPECT`, `GAME_NOT_ACTIVE`,
 `STATE_CONFLICT`, `INVALID_JSON`, `INVALID_REQUEST`, `REQUEST_VALIDATION_ERROR`, `PAYLOAD_TOO_LARGE`,
 `NOT_READY`, `LLM_UNAVAILABLE`, `LLM_TIMEOUT`, `LLM_NOT_CONFIGURED`, `RESOLUTION_UNAVAILABLE`,
 `SESSION_STATE_INVALID`, `INTERNAL_ERROR`.

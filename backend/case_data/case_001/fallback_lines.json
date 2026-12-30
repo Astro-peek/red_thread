@@ -34,5 +34,53 @@
       "I recognise that technique. It won't work on me.",
       "You're testing boundaries. Mine are quite firm."
     ]
+  },
+  "suspect_004": {
+    "deflect": [
+      "That isn't something I'll discuss in a corridor, Mehra.",
+      "I follow the file. That isn't in it.",
+      "Put it in writing and I'll consider it."
+    ],
+    "hostile_input": [
+      "I conduct interviews, Mehra. I know what a badly built question sounds like.",
+      "That is not a proper question, and I won't give it a proper answer.",
+      "Try that on a witness. Not on me."
+    ]
+  },
+  "suspect_005": {
+    "deflect": [
+      "I look after children, detective. I don't look after gossip.",
+      "There are things I'll carry for them, and that is one.",
+      "Have some tea, and ask me something I can answer."
+    ],
+    "hostile_input": [
+      "I've raised boys who talked like that. It didn't work for them either.",
+      "No, detective. Ask me kindly or don't ask.",
+      "Whatever that was, it wasn't meant for me."
+    ]
+  },
+  "suspect_006": {
+    "deflect": [
+      "Leave that one alone, son.",
+      "Not today. Ask me something else.",
+      "You'll have to trust me on that."
+    ],
+    "hostile_input": [
+      "I taught you to question people, Aarav. Not like that.",
+      "Forty years of this work, son. Try again.",
+      "Talk straight to me or go home and sleep."
+    ]
+  },
+  "suspect_007": {
+    "deflect": [
+      "Let's leave that where it is for now, Aarav. How are you sleeping?",
+      "I wonder why that question matters to you today?",
+      "I'd rather not guess. Shall we stay with what you feel?"
+    ],
+    "hostile_input": [
+      "That sounds like anger looking for somewhere to sit. I won't take it personally.",
+      "You're testing whether I'll react, I think. I'm still here.",
+      "We don't have to play games in this room, Aarav."
+    ]
   }
 }

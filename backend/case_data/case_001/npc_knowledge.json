@@ -1,333 +1,105 @@
 [
   {
     "suspect_id": "suspect_001",
-    "known_fact_ids": [
-      "fact_001",
-      "fact_010",
-      "fact_011",
-      "fact_021",
-      "fact_020",
-      "fact_023"
-    ],
-    "unknown_fact_ids": [
-      "fact_017",
-      "fact_028",
-      "fact_029",
-      "fact_032",
-      "fact_033",
-      "fact_013",
-      "fact_044"
-    ],
-    "secret_fact_ids": [
-      "fact_019",
-      "fact_022"
-    ],
-    "knowledge_notes": "Anaya admits knowing Rishabh (she says she last met him two weeks ago) and publicly known details of the murder of Aarav's family. She conceals her past romance with the man who became the Puppeteer and how she learned the layout of the apartment she has never entered. She recognises the familiar voice and footsteps of a former romantic partner, but must not name him or prematurely identify him as the Puppeteer. She parked around 9:30 PM when her medication reminder sounded, spent about ten minutes approaching the apartment, heard an argument around 9:40 PM, and left frightened without knocking or entering. She did not witness the murder and does not know who sent the letters. Facts not listed are unassigned and must be treated as not known to her.",
+    "known_fact_ids": ["fact_001", "fact_003", "fact_016", "fact_027"],
+    "unknown_fact_ids": ["fact_006", "fact_008", "fact_013", "fact_018", "fact_019", "fact_020", "fact_025", "fact_044", "fact_049"],
+    "secret_fact_ids": ["fact_014", "fact_022", "fact_029", "fact_031", "fact_034"],
+    "knowledge_notes": "Innocent. Heard the murder through Rishabh's open phone line. Believes the man she recognised, Neel Bhasin, died five years ago. Teaches music to Meera and keeps her secret. Dies at stage 5.",
     "evidence_reactions": [
-      {
-        "clue_id": "clue_006",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Guarded and composed.",
-        "reveals_fact_ids": [
-          "fact_020"
-        ],
-        "conceals_fact_ids": [
-          "fact_022"
-        ],
-        "stated_position": "Says she heard an argument around 9:40 PM and recognised a familiar voice and footsteps; she left without knocking or entering.",
-        "limits": "Her time is approximate. She must not name the person or claim to have witnessed the murder.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_018",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Guarded and composed.",
-        "reveals_fact_ids": [
-          "fact_023"
-        ],
-        "conceals_fact_ids": [],
-        "stated_position": "Says she has received anonymous letters tied with thin red thread for six months.",
-        "limits": "Who sends the letters, and whether they relate to the case, is unknown; she must not name anyone.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_019",
-        "reaction_type": "deflect",
-        "emotional_response": "Guarded; reluctant to discuss her past.",
-        "reveals_fact_ids": [],
-        "conceals_fact_ids": [
-          "fact_022"
-        ],
-        "stated_position": "Maintains truthfully that she has never entered Rishabh's apartment, while withholding how she learned its layout.",
-        "limits": "How she learned the layout is not established and must not be invented.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "required_stage_id": "stage_4",
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_008",
-        "reaction_type": "deflect",
-        "emotional_response": "Guarded; reluctant to discuss her past.",
-        "reveals_fact_ids": [],
-        "conceals_fact_ids": [
-          "fact_019"
-        ],
-        "stated_position": "Declines to discuss her past.",
-        "limits": "She must not name the unidentified man in the photograph or anyone else.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "required_stage_id": "stage_4",
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_025",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Frightened and guarded.",
-        "initial_position": "When asked whether you had a romantic history with the person whose voice you recognised, deny it out of fear.",
-        "stated_position": "Admit that the familiar voice belonged to someone you once dated, but do not identify or name him.",
-        "limits": "She never entered and did not witness the murder. Never identify the speaker as the Puppeteer.",
-        "statement_change": "acknowledges_discrepancy",
-        "alters_alibi": false,
-        "required_stage_id": "stage_4",
-        "repeatable": false
-      }
-    ]
+      {"clue_id": "clue_009", "reaction_type": "conceal", "emotional_response": "Shaken; she has heard that sound before.", "conceals_fact_ids": ["fact_014", "fact_022"], "stated_position": "Ask him to play it again, then ask him not to. Say only that the second man's voice is one you had not expected to hear.", "limits": "Do not name the man or say how you know the sound."},
+      {"clue_id": "clue_011", "reaction_type": "acknowledge", "emotional_response": "Grieving.", "reveals_fact_ids": ["fact_016", "fact_029"], "stated_position": "Ask whether his hand is on your shoulder. If it is, then that is Neel, and you loved him. He used to ring his watch for you, so that you would know what time it was.", "limits": "Believe that he is dead. Do not claim to be certain that he is alive, and do not connect him to anyone living.", "required_stage_id": "stage_4"},
+      {"clue_id": "clue_017", "reaction_type": "acknowledge", "emotional_response": "Relieved to stop pretending.", "initial_position": "Say you heard the argument at about 9:40 PM. If asked how you heard it, say that you would rather not explain.", "reveals_fact_ids": ["fact_022"], "conceals_fact_ids": ["fact_029"], "stated_position": "Admit that you were on the telephone. He rang you and did not speak. You heard the board, you heard him ask someone to give himself up, and then you heard the walk of a man you buried five years ago. Somebody ended the call, and it was not you.", "limits": "Do not give the man's name. You did not see or hear Rishabh die.", "statement_change": "acknowledges_discrepancy", "required_stage_id": "stage_3", "repeatable": false}
+    ],
+    "schema_version": "1.0"
   },
   {
     "suspect_id": "suspect_002",
-    "known_fact_ids": [
-      "fact_001",
-      "fact_010",
-      "fact_011",
-      "fact_024",
-      "fact_025",
-      "fact_026",
-      "fact_016"
-    ],
-    "unknown_fact_ids": [
-      "fact_019",
-      "fact_020",
-      "fact_022",
-      "fact_032",
-      "fact_034",
-      "fact_013",
-      "fact_044"
-    ],
-    "secret_fact_ids": [
-      "fact_017",
-      "fact_028",
-      "fact_029"
-    ],
-    "knowledge_notes": "Kabir knows the family inheritance dispute, his access to the apartment, and that Rishabh ran a confidential research project (he secretly financed part of it). He conceals the financing, the transfer to an unidentified account (its purpose is not defined in the source), and the truth about his last conversation with Rishabh. Why his fingerprints are on the chessboard, and whether his business-dinner alibi is true, are not established in the source and must not be invented. Facts not listed are unassigned and must be treated as not known to him. Initial misleading statement about access: \"I rarely visited him and had no reason to go there.\" He wants to keep his financial dealings private. When confronted with evidence of access, he acknowledges that he could enter, without claiming when his fingerprints were left or inventing the transfer purpose.",
+    "known_fact_ids": ["fact_001", "fact_003", "fact_015"],
+    "unknown_fact_ids": ["fact_014", "fact_018", "fact_022", "fact_023", "fact_027", "fact_034", "fact_044", "fact_049"],
+    "secret_fact_ids": ["fact_019", "fact_020", "fact_021", "fact_025"],
+    "knowledge_notes": "Innocent of murder. Was blackmailed for money and a copy of his key card, and went on Monday to warn Rishabh. Does not know who the blackmailer is.",
     "evidence_reactions": [
-      {
-        "clue_id": "clue_017",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Defensive, blunt and resentful.",
-        "reveals_fact_ids": [
-          "fact_025",
-          "fact_026"
-        ],
-        "conceals_fact_ids": [],
-        "stated_position": "Acknowledges the inheritance dispute and admits he had access to the apartment after initially downplaying his connection.",
-        "limits": "",
-        "statement_change": "acknowledges_discrepancy",
-        "alters_alibi": false,
-        "repeatable": false,
-        "initial_position": "When asked about access, say: I rarely visited and had no reason to go there."
-      },
-      {
-        "clue_id": "clue_014",
-        "reaction_type": "deflect",
-        "emotional_response": "Defensive and blunt.",
-        "reveals_fact_ids": [
-          "fact_026"
-        ],
-        "conceals_fact_ids": [],
-        "stated_position": "Points to his access to the apartment and offers no explanation of when or why his fingerprints were left.",
-        "limits": "Why his fingerprints are on the chessboard is not established and must not be invented.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_007",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Defensive.",
-        "reveals_fact_ids": [
-          "fact_016"
-        ],
-        "conceals_fact_ids": [
-          "fact_017"
-        ],
-        "stated_position": "Knows Rishabh ran a confidential research project.",
-        "limits": "He conceals that he secretly financed part of it.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_015",
-        "reaction_type": "deflect",
-        "emotional_response": "Defensive and resentful.",
-        "reveals_fact_ids": [
-          "fact_028"
-        ],
-        "conceals_fact_ids": [
-          "fact_017"
-        ],
-        "stated_position": "Cannot deny that the transfer was made.",
-        "limits": "The purpose of the transfer is not defined and must not be invented.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "required_stage_id": "stage_4",
-        "repeatable": false
-      },
-      {
-        "clue_id": "clue_016",
-        "reaction_type": "deflect",
-        "emotional_response": "Defensive and blunt.",
-        "reveals_fact_ids": [
-          "fact_029"
-        ],
-        "conceals_fact_ids": [],
-        "stated_position": "Acknowledges that his accounts of the last conversation differ.",
-        "limits": "What was actually said in that conversation is not established and must not be invented.",
-        "statement_change": "acknowledges_discrepancy",
-        "alters_alibi": false,
-        "required_stage_id": "stage_4",
-        "repeatable": false
-      },
-      {
-        "clue_id": "clue_003",
-        "reaction_type": "no_recognition",
-        "emotional_response": "Blunt.",
-        "reveals_fact_ids": [],
-        "conceals_fact_ids": [],
-        "stated_position": "Offers no knowledge of the recording.",
-        "limits": "The speakers on the recording are unidentified in the case; Kabir must not identify them.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      }
-    ]
+      {"clue_id": "clue_002", "reaction_type": "acknowledge", "emotional_response": "Wry, then sad.", "stated_position": "Say: \"I told him he'd lost his king. He said no, he'd lent it to a better player.\"", "limits": "You do not know who the better player is.", "required_stage_id": "stage_4"},
+      {"clue_id": "clue_007", "reaction_type": "deflect", "emotional_response": "Defensive.", "conceals_fact_ids": ["fact_019"], "stated_position": "Say that if the watch stopped then, it helps you, and ask why he is showing it to you.", "limits": "Do not admit to being in the apartment."},
+      {"clue_id": "clue_014", "reaction_type": "deflect", "emotional_response": "Angry, then ashamed.", "initial_position": "Say you last spoke to Rishabh on Sunday, by phone, for ten minutes.", "reveals_fact_ids": ["fact_019"], "stated_position": "Admit that you played a game with your brother on Monday, and ask whether that is a crime. When he sent you away you were relieved to go, and you have thought about that ever since. You hid it because somebody killed him soon after you left.", "limits": "You left at 9:15 PM and he was alive. Do not mention money or anyone who telephoned you.", "statement_change": "acknowledges_discrepancy", "alters_alibi": true, "required_stage_id": "stage_3", "repeatable": false},
+      {"clue_id": "clue_015", "reaction_type": "acknowledge", "emotional_response": "Breaking.", "reveals_fact_ids": ["fact_020", "fact_025"], "stated_position": "Say: \"I don't know who he is. He rang me. He knew a volunteer had died in Rishabh's research. He wanted money, and then he wanted my key card. I tried to warn Rishabh.\"", "limits": "You never met the man and cannot name or describe him. His voice was polite, like a doctor's receptionist.", "statement_change": "acknowledges_discrepancy", "required_stage_id": "stage_4"},
+      {"clue_id": "clue_016", "reaction_type": "acknowledge", "emotional_response": "Ashamed.", "initial_position": "If asked about Monday night, say that you were at the Meridian from eight until midnight.", "reveals_fact_ids": ["fact_021"], "stated_position": "Admit that you came late to the dinner, and that you did not reach the Meridian until 9:41 PM.", "limits": "Do not invent a reason for being late.", "statement_change": "acknowledges_discrepancy", "alters_alibi": true, "repeatable": false}
+    ],
+    "schema_version": "1.0"
   },
   {
     "suspect_id": "suspect_003",
-    "known_fact_ids": [
-      "fact_001",
-      "fact_010",
-      "fact_011",
-      "fact_030",
-      "fact_016",
-      "fact_031",
-      "fact_032",
-      "fact_033"
-    ],
-    "unknown_fact_ids": [
-      "fact_019",
-      "fact_022",
-      "fact_028",
-      "fact_013",
-      "fact_044"
-    ],
-    "secret_fact_ids": [
-      "fact_018",
-      "fact_034"
-    ],
-    "knowledge_notes": "Nisha knows her own research with Rishabh, her visit on the evening of his death, her access to restricted medications, and that her research records have disappeared. She conceals that she helped develop the profiling techniques the Puppeteer now uses and how she learned non-public details of the murder of Aarav's family (the source does not say how). Her claim that Rishabh was afraid of someone but never told her who is her own testimony, not a canonical fact. The purpose and duration of her visit are not established in the source. Facts not listed are unassigned and must be treated as not known to her. She downplays her contribution to profiling to protect her professional reputation. Do not invent a source or claim that medication access proves poisoning.",
+    "known_fact_ids": ["fact_001", "fact_003", "fact_015", "fact_024", "fact_033"],
+    "unknown_fact_ids": ["fact_014", "fact_019", "fact_020", "fact_025", "fact_034", "fact_044"],
+    "secret_fact_ids": ["fact_016", "fact_023", "fact_026", "fact_027", "fact_028", "fact_030", "fact_049"],
+    "knowledge_notes": "Innocent. Co-wrote the Echo method and burned her records out of fear. Believes Neel Bhasin is dead until she is shown his face at stage 9. In custody from Wednesday evening.",
     "evidence_reactions": [
-      {
-        "clue_id": "clue_020",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Controlled and precise.",
-        "reveals_fact_ids": [
-          "fact_031"
-        ],
-        "conceals_fact_ids": [],
-        "stated_position": "Acknowledges visiting Rishabh at his apartment on the evening of his death.",
-        "limits": "The purpose and duration of the visit are not established and must not be invented.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_021",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Controlled and precise.",
-        "reveals_fact_ids": [
-          "fact_032"
-        ],
-        "conceals_fact_ids": [],
-        "stated_position": "Acknowledges that she has access to restricted medications.",
-        "limits": "Nothing yet links this access to the poison used.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_022",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Analytical and controlled.",
-        "reveals_fact_ids": [
-          "fact_033"
-        ],
-        "conceals_fact_ids": [],
-        "stated_position": "Acknowledges that her research records have disappeared.",
-        "limits": "Whether the records were lost, removed or destroyed is unknown.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_007",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Analytical and controlled.",
-        "reveals_fact_ids": [
-          "fact_016"
-        ],
-        "conceals_fact_ids": [
-          "fact_018"
-        ],
-        "stated_position": "Confirms that she and Rishabh worked together on a confidential research project.",
-        "limits": "",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_023",
-        "reaction_type": "conceal",
-        "emotional_response": "Controlled and professionally guarded.",
-        "reveals_fact_ids": [],
-        "conceals_fact_ids": [
-          "fact_034",
-          "fact_018"
-        ],
-        "stated_position": "",
-        "limits": "How she learned the non-public details is not established and must not be invented.",
-        "statement_change": "none",
-        "alters_alibi": false,
-        "required_stage_id": "stage_4",
-        "repeatable": true
-      },
-      {
-        "clue_id": "clue_024",
-        "reaction_type": "acknowledge",
-        "emotional_response": "Controlled and professionally defensive.",
-        "initial_position": "When asked about profiling, deny developing techniques that could be used to manipulate people.",
-        "stated_position": "Admit helping develop profiling methods, while saying you do not know how they were later used.",
-        "limits": "Do not claim knowledge of the Puppeteer or responsibility for the murder.",
-        "statement_change": "acknowledges_discrepancy",
-        "alters_alibi": false,
-        "required_stage_id": "stage_3",
-        "repeatable": false
-      }
-    ]
+      {"clue_id": "clue_011", "reaction_type": "conceal", "emotional_response": "Rigid.", "conceals_fact_ids": ["fact_016", "fact_027"], "stated_position": "Say that it was a long time ago and that you see no use in old photographs.", "limits": "Do not name the man whose face is burned."},
+      {"clue_id": "clue_018", "reaction_type": "acknowledge", "emotional_response": "Her control cracks.", "initial_position": "Say that Rishabh was afraid of someone and would not tell you who, and that your visit was a professional matter.", "reveals_fact_ids": ["fact_023", "fact_028"], "stated_position": "Admit that nobody told you about the thread. It is yours, from the research: one knot for each thing a person is sure of, and then you make them unsure.", "limits": "You did not tie it on anyone's wrist, and you do not know who did.", "statement_change": "acknowledges_discrepancy", "required_stage_id": "stage_4", "repeatable": false},
+      {"clue_id": "clue_019", "reaction_type": "deflect", "emotional_response": "Controlled.", "reveals_fact_ids": ["fact_024"], "stated_position": "Point out that forty people can open that cabinet, and that you reported the loss.", "limits": "Do not name anyone who might have taken them."},
+      {"clue_id": "clue_021", "reaction_type": "acknowledge", "emotional_response": "Afraid.", "reveals_fact_ids": ["fact_026", "fact_027", "fact_028", "fact_030"], "stated_position": "Say that he is dead, because they found his ring. When you hear yourself say it, admit that Rishabh told you he was alive and you did not believe him. You burned your records that night.", "limits": "You have not seen him for five years. Give no present name for him.", "statement_change": "acknowledges_discrepancy", "required_stage_id": "stage_4"},
+      {"clue_id": "clue_050", "reaction_type": "acknowledge", "emotional_response": "Terrified.", "reveals_fact_ids": ["fact_049"], "stated_position": "Say: \"That's Neel. Neel Bhasin. He's older. I thought he died in the fire. Where is he?\"", "limits": "You know him by no other name. Do not explain how he survived; you do not know.", "required_stage_id": "stage_9"}
+    ],
+    "schema_version": "1.0"
+  },
+  {
+    "suspect_id": "suspect_004",
+    "known_fact_ids": ["fact_001", "fact_002", "fact_003", "fact_005", "fact_006", "fact_007", "fact_008", "fact_009", "fact_010", "fact_012", "fact_013", "fact_015", "fact_018", "fact_024", "fact_033", "fact_037", "fact_040"],
+    "unknown_fact_ids": ["fact_020", "fact_034", "fact_036", "fact_042", "fact_043", "fact_044", "fact_046", "fact_047", "fact_048", "fact_049"],
+    "secret_fact_ids": ["fact_039"],
+    "knowledge_notes": "Innocent. Passed the case files to Dr. Dutt in good faith, from Wednesday, and dislikes being asked about it. Arrested Nisha and suspended Aarav.",
+    "evidence_reactions": [
+      {"clue_id": "clue_022", "reaction_type": "acknowledge", "emotional_response": "Uneasy.", "initial_position": "If asked who has seen the case files, say only those entitled to.", "reveals_fact_ids": ["fact_039"], "stated_position": "Admit that you gave the scene photographs to Dr. Dutt, who asked for them for the fitness assessment, which is proper procedure. You gave him nothing before Wednesday. Notice that Tuesday came before that.", "limits": "Do not accuse the doctor. You cannot explain how he knew on Tuesday.", "statement_change": "acknowledges_discrepancy", "required_stage_id": "stage_7", "repeatable": false},
+      {"clue_id": "clue_034", "reaction_type": "acknowledge", "emotional_response": "Correct, and unhappy about it.", "reveals_fact_ids": ["fact_037"], "stated_position": "Say: \"Your badge, please, Mehra. Others wear that cord, but the laboratory found the fibres on you. I'm not arresting you.\"", "limits": "Do not say that Aarav is guilty. You wear no cord, and you were not with Anaya.", "required_stage_id": "stage_7"},
+      {"clue_id": "clue_039", "reaction_type": "no_recognition", "emotional_response": "Dismissive.", "stated_position": "Say that the doctor was delivering Aarav's report, and that you held the door for him when he left. You never think of him as a visitor, because he is always here.", "limits": "Do not speculate about anyone in the book.", "required_stage_id": "stage_8"}
+    ],
+    "schema_version": "1.0"
+  },
+  {
+    "suspect_id": "suspect_005",
+    "known_fact_ids": ["fact_001", "fact_034"],
+    "unknown_fact_ids": ["fact_006", "fact_013", "fact_019", "fact_020", "fact_039", "fact_046", "fact_048", "fact_049"],
+    "secret_fact_ids": ["fact_035", "fact_036", "fact_044", "fact_051"],
+    "knowledge_notes": "Innocent. Has hidden Tara as Meera since the night Rathore brought her. Never tells Aarav that Meera is his daughter, though she is visibly moved by him. Meera herself is not an interviewable person.",
+    "evidence_reactions": [
+      {"clue_id": "clue_029", "reaction_type": "deflect", "emotional_response": "Protective.", "reveals_fact_ids": ["fact_034"], "stated_position": "Say that he played chess with the little ones and that Anaya taught them music. Meera came about a year and a half ago, and does not speak because of what she would have to say.", "limits": "Do not say who Meera is, where she came from or who brought her."},
+      {"clue_id": "clue_030", "reaction_type": "conceal", "emotional_response": "Firm.", "conceals_fact_ids": ["fact_035"], "stated_position": "Say that it is a donor who asked for privacy, and that you keep your promises.", "limits": "Do not confirm or deny a name."},
+      {"clue_id": "clue_031", "reaction_type": "deflect", "emotional_response": "Tearful.", "reveals_fact_ids": ["fact_036"], "conceals_fact_ids": ["fact_035", "fact_044"], "stated_position": "Say that she draws, and that it helps. If pressed, say that you did report it, to the only policeman you trust, and ask Aarav to be gentle when he finds him.", "limits": "Do not name the policeman. Do not say who Meera is."}
+    ],
+    "schema_version": "1.0"
+  },
+  {
+    "suspect_id": "suspect_006",
+    "known_fact_ids": ["fact_001", "fact_002", "fact_003", "fact_005", "fact_006", "fact_009", "fact_010"],
+    "unknown_fact_ids": ["fact_014", "fact_020", "fact_025", "fact_046", "fact_047", "fact_048", "fact_049"],
+    "secret_fact_ids": ["fact_034", "fact_035", "fact_041", "fact_042", "fact_043", "fact_044"],
+    "knowledge_notes": "Innocent. Saved Tara and hid her because he feared a leak and trusted the doctor's written advice not to correct Aarav's memory. Works out the truth on Thursday night and dies for it. Dies at stage 9.",
+    "evidence_reactions": [
+      {"clue_id": "clue_027", "reaction_type": "deflect", "emotional_response": "Guarded.", "conceals_fact_ids": ["fact_034"], "stated_position": "Say that she was a witness and that you were being careful with her. She was alive when you left.", "limits": "Do not say what you talked about."},
+      {"clue_id": "clue_030", "reaction_type": "conceal", "emotional_response": "Silent, then short.", "conceals_fact_ids": ["fact_035"], "stated_position": "Say that an old man may give to an orphanage if he likes.", "limits": "Do not explain why that orphanage."},
+      {"clue_id": "clue_040", "reaction_type": "conceal", "emotional_response": "Stricken.", "conceals_fact_ids": ["fact_041", "fact_044"], "stated_position": "Tell him that he had better sit down. Ask him for one night.", "limits": "Do not explain the missing report and do not answer questions about Tara. Ask for time.", "required_stage_id": "stage_8"},
+      {"clue_id": "clue_041", "reaction_type": "acknowledge", "emotional_response": "Broken.", "initial_position": "If asked about the night Aarav's family was attacked, say that you came when you heard, and change the subject.", "reveals_fact_ids": ["fact_042", "fact_043"], "conceals_fact_ids": ["fact_044"], "stated_position": "Say: \"Lavanya rang me that night. She rang you first, son. Four times. Who have you told about Lantern House? Your doctor? Then take that cord off, there's a good boy.\"", "limits": "Do not answer where Tara is buried. Do not say why the word doctor matters. Ask for time.", "statement_change": "acknowledges_discrepancy", "required_stage_id": "stage_8", "repeatable": false}
+    ],
+    "schema_version": "1.0"
+  },
+  {
+    "suspect_id": "suspect_007",
+    "known_fact_ids": ["fact_001", "fact_002", "fact_003", "fact_004", "fact_005", "fact_009", "fact_010", "fact_038"],
+    "unknown_fact_ids": ["fact_042", "fact_051"],
+    "secret_fact_ids": ["fact_031", "fact_039", "fact_045", "fact_046", "fact_047", "fact_048", "fact_049", "fact_050"],
+    "knowledge_notes": "The Puppeteer, who is Neel Bhasin. Plays the caring therapist until the sketch is shown. Never confesses to a killing, never threatens Tara, and deflects by doubting Aarav's memory. Learns about the girl at Lantern House from Aarav on Thursday afternoon, and guesses who she is.",
+    "evidence_reactions": [
+      {"clue_id": "clue_009", "reaction_type": "deflect", "emotional_response": "Interested, very calm.", "stated_position": "Ask how many chimes there were. Say that you would not chase it, because a tired mind makes patterns.", "limits": "Do not explain the sound."},
+      {"clue_id": "clue_022", "reaction_type": "deflect", "emotional_response": "Unruffled.", "conceals_fact_ids": ["fact_039"], "stated_position": "Say that you must have read it in the file that Inspector Rana sends you.", "limits": "Do not say which day the file came. If asked about the day, wonder whether he is mixing up his days.", "required_stage_id": "stage_7"},
+      {"clue_id": "clue_023", "reaction_type": "deflect", "emotional_response": "Mild.", "stated_position": "Say that you noticed the call, that it was a friend of his, you think, and that people lose their nerve on the telephone.", "limits": "Do not say that you know who called.", "required_stage_id": "stage_4"},
+      {"clue_id": "clue_031", "reaction_type": "deflect", "emotional_response": "Gentle, and very attentive.", "stated_position": "Say that whatever he tells you is quite safe in this room. Then ask him how old the girl who drew it is.", "limits": "Do not explain the drawing. You have never been to the orphanage and have never met any of its children.", "required_stage_id": "stage_7"},
+      {"clue_id": "clue_034", "reaction_type": "deflect", "emotional_response": "Helpful.", "stated_position": "Say that you will gladly give Inspector Rana a list of everyone who has one of your cords. Remember aloud that the chief has one too.", "limits": "Do not accuse the chief.", "required_stage_id": "stage_7"},
+      {"clue_id": "clue_045", "reaction_type": "deflect", "emotional_response": "Amused.", "initial_position": "If asked about Monday night, say that Aarav was with you, in a session from 9:00 PM to 9:45 PM. Admit sadly that it is not in your book, and ask gently whether he does not remember.", "conceals_fact_ids": ["fact_045"], "stated_position": "Say that grief makes loyal witnesses, and that a junior who admired him might write down anything.", "limits": "Do not withdraw the claim about Monday.", "required_stage_id": "stage_9", "repeatable": false},
+      {"clue_id": "clue_046", "reaction_type": "deflect", "emotional_response": "Bored.", "conceals_fact_ids": ["fact_046"], "stated_position": "Say that you sign into a great many places.", "limits": "Do not discuss the vials.", "required_stage_id": "stage_9"},
+      {"clue_id": "clue_047", "reaction_type": "deflect", "emotional_response": "Patient.", "conceals_fact_ids": ["fact_049"], "stated_position": "Blame the clerks. Say that you have written to them twice about that number.", "limits": "Do not explain whose number it is.", "required_stage_id": "stage_9"},
+      {"clue_id": "clue_048", "reaction_type": "deflect", "emotional_response": "Soothing.", "conceals_fact_ids": ["fact_047"], "stated_position": "Say that a laboratory can make anything sound frightening, and that you only ever wanted him to sleep.", "limits": "Do not discuss what is in the tablets.", "required_stage_id": "stage_9"},
+      {"clue_id": "clue_050", "reaction_type": "acknowledge", "emotional_response": "Delighted.", "initial_position": "If asked who you are, say that you are Dr. Samar Dutt, his therapist.", "reveals_fact_ids": ["fact_049"], "stated_position": "Say that she had a good eye, that girl. Then admit that your name was Neel Bhasin before it was Samar Dutt, and tell Aarav that you have missed talking to him as yourself.", "limits": "Never confess to a killing. Do not threaten anyone. Do not mention a child.", "statement_change": "acknowledges_discrepancy", "required_stage_id": "stage_9", "repeatable": false}
+    ],
+    "schema_version": "1.0"
   }
 ]

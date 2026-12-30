@@ -17,6 +17,14 @@ try {
   assert.ok(html.includes("Loading investigation"));
   assert.equal(typeof story.presentSuspect, "function");
   assert.equal(typeof story.presentClue, "function");
+  const person = story.presentSuspect({
+    suspect_id: "suspect_005", name: "Philomena D'Costa", occupation: "Head", relationship_to_victim: "",
+    public_description: "Warm.", suspected: true, available: false, unavailable_note: "Gone.",
+  });
+  assert.ok(person.portrait.startsWith("data:image/svg+xml,") && person.portrait.includes("PD"));
+  // Browsers refuse the whole image if two attributes run together.
+  assert.doesNotMatch(decodeURIComponent(person.portrait), /="[^"]*"[a-z]/i);
+  assert.deepEqual([person.suspected, person.available, person.unavailableNote], [true, false, "Gone."]);
   const [{ cleanDossierPins }, { isResolution }] = await Promise.all([
     server.ssrLoadModule("/src/pins.js"),
     server.ssrLoadModule("/src/components/AccusationModal.jsx"),
@@ -38,7 +46,7 @@ try {
   assert.deepEqual(scrub({ a: ["GET http://x/api/v1/sessions/abc123/dialogue?b=1"], n: 1 }),
     { a: ["GET http://x/api/v1/sessions/[id]/dialogue?b=1"], n: 1 });
   const source = readFileSync(new URL("../src/Game.jsx", import.meta.url), "utf8");
-  for (const route of ["/dialogue", "/evidence", "/history", "/complete"]) assert.ok(source.includes(route), `missing API route ${route}`);
+  for (const route of ["/dialogue", "/evidence", "/history", "/complete", "/suspects"]) assert.ok(source.includes(route), `missing API route ${route}`);
   assert.ok(!source.includes("scripted preview"));
   for (const file of ["detective-office.png", "crime-study.png", "anaya.png", "kabir.png", "nisha.png"]) assert.ok(existsSync(new URL("../public/" + file, import.meta.url)), file + " missing");
   console.log("PASS API-driven game shell and image assets");

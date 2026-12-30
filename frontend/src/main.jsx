@@ -7,7 +7,8 @@ import { cleanDossierPins } from "./pins";
 import { initSentry } from "./sentry";
 import "./styles.css";
 
-const KEY = "red-thread-local-v3";
+// Bumped with SESSION_KEY when the case changes: old notes and links would name the wrong clues.
+const KEY = "red-thread-local-v4";
 
 // Browser journal, evidence pins, and working theories are player-authored.
 function loadProgress() {

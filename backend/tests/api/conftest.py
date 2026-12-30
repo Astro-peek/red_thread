@@ -7,6 +7,7 @@ InterrogationService, prompt synthesis, extraction and reply checks all run.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -16,6 +17,8 @@ from api.app import create_app
 from api.config import Settings
 
 API = "/api/v1"
+# The frozen test case. Pass ``case_data_root=None`` to ``make_client`` for the playable one.
+CASE_DATA_FOLDER = Path(__file__).resolve().parents[1] / "fixtures" / "case_data"
 SAFE_REPLY = "I have nothing to hide, detective. Ask what you like."
 SUSPECTS = ("suspect_001", "suspect_002", "suspect_003")
 # Clues collectable before any interview, in an order that keeps each one unlocked.
@@ -67,6 +70,7 @@ def make_client():
             "cors_origins": ("http://frontend.test",),
             "dialogue_timeout_s": 5.0,
             "log_level": "WARNING",
+            "case_data_root": CASE_DATA_FOLDER,
         }
         settings = Settings(**{**base, **overrides})
         app = create_app(settings, llm_engine=llm_engine or FakeLLMEngine())

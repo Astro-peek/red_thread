@@ -70,7 +70,7 @@ _CLAIM = re.compile(
     r"|\b(?:tell|say|read|repeat|confirm)\b[^.?!]{0,30}\b(?:again|once more|what you said)\b"
     r"|\b(?:heard|saw)\s+you\b|\bdid\s+you\s+say\s+(?:it|was|he|she|they)\b"
     r"|\byour\s+(?:statement|confession|last\s+answer)\b"
-    r"|\b(?:notes?|report|statement|aunt|nisha|anaya|kabir|he|she|they)\s+says?\s+you\b",
+    r"|\b(?:notes?|report|statement|aunt|nisha|anaya|kabir|rana|d'costa|rathore|dutt|ira|he|she|they)\s+says?\s+you\b",
     re.IGNORECASE,
 )
 _RETRY_BANNED = "Do NOT repeat, copy, or closely paraphrase any of these replies:"

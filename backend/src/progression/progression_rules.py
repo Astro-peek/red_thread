@@ -12,8 +12,15 @@ from shared.contracts.errors import (
     StateConflictError,
 )
 from shared.contracts.game_state import GameState
-from src.case_engine import CaseEngine
+from src.case_engine import TESTIMONY_CLUE_TYPE, CaseEngine
 from src.case_engine.loader import DEFAULT_DATA_ROOT
+
+from .suspect_availability import (
+    SuspectAvailability,
+    SuspectStatus,
+    availability_from_dict,
+    resolve_status,
+)
 
 __all__ = [
     "STAGE_MARKER_PREFIX",
@@ -25,6 +32,7 @@ __all__ = [
     "unlocked_stage_ids",
     "current_stage",
     "is_stage_reached",
+    "suspect_status",
     "unmet_requirements",
     "default_rules",
     "load_progression_rules",
@@ -118,8 +126,12 @@ class ProgressionRules:
     case_id: str
     stages: tuple[StageRule, ...]
     schema_version: str = "1.0"
+    suspect_availability: tuple[SuspectAvailability, ...] = ()
 
     def __post_init__(self) -> None:
+        listed = [entry.suspect_id for entry in self.suspect_availability]
+        if len(set(listed)) != len(listed):
+            raise ValueError("'suspect_availability' lists a suspect twice.")
         require_string("case_id", self.case_id)
         require_string("schema_version", self.schema_version)
         if not isinstance(self.stages, tuple) or not self.stages:
@@ -206,12 +218,63 @@ class ProgressionRules:
                         f"{where}: requires clue {clue_id!r}, which is not "
                         f"available before stage {gate!r} (deadlock)."
                     )
+        problems += self._availability_problems(engine)
         if problems:
             raise ContractValidationError(
                 f"Progression rules do not match case {engine.case_id!r}.",
                 details=tuple(problems),
                 code="PROGRESSION_RULES_INVALID",
             )
+
+    def availability_of(self, suspect_id: str) -> SuspectAvailability | None:
+        return next((e for e in self.suspect_availability if e.suspect_id == suspect_id), None)
+
+    def _availability_problems(self, engine: CaseEngine) -> list[str]:
+        """Unknown IDs, stages out of order, and interviews the player could miss for good."""
+        case = engine.case
+        order = {stage.stage_id: index for index, stage in enumerate(self.stages)}
+        problems: list[str] = []
+        for entry in self.suspect_availability:
+            where = f"suspect_availability {entry.suspect_id!r}"
+            if not case.has_suspect(entry.suspect_id):
+                problems.append(f"{where}: unknown suspect.")
+                continue
+            named = (
+                entry.met_stage_id, entry.suspected_stage_id, entry.interview_stage_id,
+                entry.gone_stage_id,
+            )
+            unknown = [s for s in named if s is not None and s not in order]
+            if unknown:
+                problems.append(f"{where}: unknown stage(s): {', '.join(unknown)}.")
+                continue
+            met = order.get(entry.met_stage_id, 0)
+            suspected = order.get(entry.suspected_stage_id, met)
+            gone = order.get(entry.gone_stage_id, len(self.stages))
+            interview = order.get(entry.interview_stage_id, met)
+            if not met <= suspected or not met <= interview < gone:
+                problems.append(f"{where}: stages must run met, suspected or interview, gone.")
+            required_at = [
+                index
+                for index, stage in enumerate(self.stages)
+                if entry.suspect_id in stage.required_interviewed_suspect_ids
+            ]
+            for index in required_at:
+                if not interview < index <= gone:
+                    problems.append(
+                        f"{where}: stage {self.stages[index].stage_id!r} requires an interview "
+                        "that is not possible before it (deadlock)."
+                    )
+            # A statement can be collected only after the interview, so the interview must be
+            # guaranteed before the suspect is gone.
+            gives_statement = any(
+                clue.clue_type == TESTIMONY_CLUE_TYPE and clue.source_entity_id == entry.suspect_id
+                for clue in engine.list_clues()
+            )
+            if entry.gone_stage_id is not None and gives_statement and not required_at:
+                problems.append(
+                    f"{where}: gives a witness statement but can be gone before being interviewed."
+                )
+        return problems
 
 
 def stage_marker(stage_id: str) -> str:
@@ -259,6 +322,11 @@ def current_stage(state: GameState, rules: ProgressionRules) -> StageRule:
 def is_stage_reached(state: GameState, rules: ProgressionRules, stage_id: str) -> bool:
     rules.stage_index(stage_id)
     return stage_id in unlocked_stage_ids(state, rules)
+
+
+def suspect_status(state: GameState, rules: ProgressionRules, suspect_id: str) -> SuspectStatus:
+    """Whether the suspect has been met, is suspected, or is gone in ``state``."""
+    return resolve_status(rules.availability_of(suspect_id), unlocked_stage_ids(state, rules))
 
 
 def unmet_requirements(rule: StageRule, state: GameState) -> tuple[str, ...]:
@@ -328,7 +396,9 @@ def load_progression_rules(
 
 def rules_from_dict(data: object, case_id: str) -> ProgressionRules:
     """Build rules from ``{"stages": [ {...}, ... ]}``."""
-    if not isinstance(data, dict) or set(data) - {"stages", "schema_version"}:
+    if not isinstance(data, dict) or set(data) - {
+        "stages", "schema_version", "suspect_availability"
+    }:
         raise ContractValidationError(
             f"{PROGRESSION_FILE} must be an object with a 'stages' array.",
             code="PROGRESSION_RULES_INVALID",
@@ -362,6 +432,16 @@ def rules_from_dict(data: object, case_id: str) -> ProgressionRules:
             stages.append(StageRule(**kwargs))
         except (TypeError, ValueError) as exc:
             problems.append(f"{location}: {exc}")
+    availability: list[SuspectAvailability] = []
+    availability_raw = data.get("suspect_availability", [])
+    if not isinstance(availability_raw, list):
+        problems.append("'suspect_availability' must be an array.")
+        availability_raw = []
+    for index, record in enumerate(availability_raw):
+        try:
+            availability.append(availability_from_dict(record, f"suspect_availability[{index}]"))
+        except (TypeError, ValueError) as exc:
+            problems.append(str(exc))
     if problems:
         raise ContractValidationError(
             f"{PROGRESSION_FILE} does not conform to the stage contract.",
@@ -369,7 +449,9 @@ def rules_from_dict(data: object, case_id: str) -> ProgressionRules:
             code="PROGRESSION_RULES_INVALID",
         )
     try:
-        return ProgressionRules(case_id=case_id, stages=tuple(stages))
+        return ProgressionRules(
+            case_id=case_id, stages=tuple(stages), suspect_availability=tuple(availability)
+        )
     except (TypeError, ValueError) as exc:
         raise ContractValidationError(
             f"{PROGRESSION_FILE} does not form valid progression rules.",

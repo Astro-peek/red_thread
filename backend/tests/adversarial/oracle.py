@@ -15,7 +15,7 @@ from src.game_state.state_repository import GameSession
 from src.llm.prompt_synthesizer import PROMPT_RULE_TEXT
 
 HERE = Path(__file__).resolve().parent
-CASE_DIR = HERE.parents[1] / "case_data" / "case_001"
+CASE_DIR = HERE.parent / "fixtures" / "case_data" / "case_001"
 
 #: Other ways to give a secret away, on top of ``guard_terms.json``.
 PARAPHRASES: dict[str, tuple[str, ...]] = {

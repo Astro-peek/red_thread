@@ -77,6 +77,12 @@ _RULES: dict[str, _Rule] = {
         forward_details=True,
     ),
     "GAME_NOT_ACTIVE": _Rule(409, "GAME_NOT_ACTIVE", "The game session is no longer active", True),
+    # Same answer as an unknown ID, so clients cannot find out who appears later.
+    "SUSPECT_NOT_MET": _Rule(404, "NPC_NOT_FOUND", "The requested NPC does not exist"),
+    "SUSPECT_GONE": _Rule(409, "SUSPECT_GONE", "This person can no longer be questioned", True),
+    "INTERVIEW_NOT_OPEN": _Rule(
+        409, "INTERVIEW_NOT_OPEN", "There is more to ask this person later in the case"
+    ),
     "CLUE_LOCKED": _Rule(403, "CLUE_LOCKED", "This clue is not available yet"),
     "CLUE_ALREADY_DISCOVERED": _Rule(409, "CLUE_ALREADY_DISCOVERED", "This clue was already discovered"),
     "CLUE_NOT_DISCOVERED": _Rule(

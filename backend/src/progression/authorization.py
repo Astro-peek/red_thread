@@ -24,7 +24,9 @@ from .progression_rules import (
     ProgressionRules,
     current_stage,
     is_stage_reached,
+    suspect_status,
 )
+from .suspect_availability import SuspectStatus
 
 __all__ = [
     "FactAuthorization",
@@ -190,6 +192,47 @@ class AuthorizationService:
             )
         return clue
 
+    # --------------------------------------------------------------- suspects
+
+    def suspect_status(self, state: GameState, suspect_id: str) -> SuspectStatus:
+        """Whether the suspect has been met, is suspected, or is gone."""
+        self._engine.get_suspect(suspect_id)  # rejects unknown suspects
+        return suspect_status(state, self._rules, suspect_id)
+
+    def met_suspect_ids(self, state: GameState) -> tuple[str, ...]:
+        """Suspects the player has met, gone or not, in canonical case order."""
+        return tuple(
+            suspect_id
+            for suspect_id in self._engine.case.suspect_ids
+            if suspect_status(state, self._rules, suspect_id).met
+        )
+
+    def require_suspect_available(self, state: GameState, suspect_id: str) -> None:
+        """Raise unless the suspect can be questioned now."""
+        status = self.suspect_status(state, suspect_id)
+        if not status.met:
+            raise ResourceNotFoundError(
+                "Suspect has not been met yet.",
+                details=(suspect_id,),
+                code="SUSPECT_NOT_MET",
+            )
+        if status.gone:
+            raise StateConflictError(
+                "Suspect can no longer be questioned.",
+                details=(status.gone_note,),
+                code="SUSPECT_GONE",
+            )
+
+    def require_interview_open(self, state: GameState, suspect_id: str) -> None:
+        """Raise unless the suspect's interview can be completed now."""
+        self.require_suspect_available(state, suspect_id)
+        if not self.suspect_status(state, suspect_id).interview_open:
+            raise StateConflictError(
+                "This interview cannot be completed yet.",
+                details=(suspect_id,),
+                code="INTERVIEW_NOT_OPEN",
+            )
+
     # ------------------------------------------------------------------ facts
 
     def unlocked_fact_ids(self, state: GameState) -> tuple[str, ...]:
@@ -290,6 +333,7 @@ class AuthorizationService:
             item.clue_id: item for item in self._knowledge[suspect_id].evidence_reactions
         }
         delivered = set(state.completed_objective_ids)
+        admitted = self._admitted_fact_ids(state, suspect_id)
         resolved: list[ResolvedReaction] = []
         for clue_id in presented:
             reaction = by_clue.get(clue_id)
@@ -321,11 +365,21 @@ class AuthorizationService:
                         else tuple(f for f in reaction.reveals_fact_ids if f in authorized)
                     ),
                     conceal_fact_ids=tuple(
-                        f for f in reaction.conceals_fact_ids if f in authorized
+                        f for f in reaction.conceals_fact_ids if f in authorized and f not in admitted
                     ),
                 )
             )
         return tuple(resolved)
+
+    def _admitted_fact_ids(self, state: GameState, suspect_id: str) -> set[str]:
+        """Facts released by this suspect's delivered one-time reactions; they stay admitted."""
+        delivered = set(state.completed_objective_ids)
+        return {
+            fact_id
+            for reaction in self._knowledge[suspect_id].evidence_reactions
+            if reaction_marker(suspect_id, reaction.clue_id) in delivered
+            for fact_id in reaction.reveals_fact_ids
+        }
 
     def prepare_dialogue_turn(
         self,
@@ -350,6 +404,8 @@ class AuthorizationService:
         )
         # Authored statements remain in context on later turns, even when the
         # triggering clue is no longer presented or has fallen out of chat history.
+        # The limits belong to the admission and may state what the initial position
+        # denies, so they are held back until it is made.
         ongoing = []
         for authored in self._knowledge[suspect_id].evidence_reactions:
             if not authored.initial_position or authored.clue_id in presented:
@@ -359,11 +415,12 @@ class AuthorizationService:
                 suspect_id=suspect_id, clue_id=authored.clue_id,
                 reaction_type=authored.reaction_type, emotional_response=authored.emotional_response,
                 stated_position=authored.stated_position if changed else authored.initial_position,
-                limits=authored.limits, statement_change="none", alters_alibi=False,
+                limits=authored.limits if changed else "", statement_change="none", alters_alibi=False,
                 repeatable=True, is_repeat=changed, reveal_fact_ids=(), conceal_fact_ids=(),
             ))
         reactions = reactions + tuple(ongoing)
-        released = {f for r in reactions for f in r.reveal_fact_ids}
+        released = self._admitted_fact_ids(state, suspect_id)
+        released.update(f for r in reactions for f in r.reveal_fact_ids)
         return PreparedDialogueTurn(
             request=request,
             reactions=reactions,
@@ -385,6 +442,7 @@ class AuthorizationService:
                 details=(f"request={request.case_id!r}, state={state.case_id!r}",),
                 code="DIALOGUE_CASE_MISMATCH",
             )
+        self.require_suspect_available(state, request.suspect_id)
         allowed = set(self._facts_for(state, request.suspect_id).authorized_fact_ids)
         for fact_id in request.authorized_fact_ids:
             if not self._engine.case.has_fact(fact_id):
@@ -440,6 +498,7 @@ class AuthorizationService:
         """Validate the state once; return the checked presented clues and the suspect's facts."""
         self.validate_state(state)
         self._require_active(state)
+        self.require_suspect_available(state, suspect_id)
         return self._checked_presented_clues(state, presented_clue_ids), self._facts_for(state, suspect_id)
 
     def _checked_presented_clues(

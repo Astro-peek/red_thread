@@ -290,6 +290,7 @@ class GameStateManager:
             self._engine.get_suspect(suspect_id)
             if suspect_id in state.interviewed_suspect_ids:
                 return StateChange(state, False)
+            self._authorization.require_interview_open(state, suspect_id)
 
             return self._advance(
                 session,

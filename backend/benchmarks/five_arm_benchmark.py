@@ -32,7 +32,7 @@ from shared.contracts.suspect import Suspect
 from src.llm.engine_runner import EngineConfig, EngineError, LocalLLMEngine
 from src.llm.extractor import FactExtractor
 from src.llm.profiler import LatencyProfiler
-from src.llm.prompt_synthesizer import DEFAULT_CASE_DATA_DIR, PROMPT_RULE_TEXT, build_prompt
+from src.llm.prompt_synthesizer import PROMPT_RULE_TEXT, build_prompt
 from src.llm.reply_checks import (
     CONFESSION,
     EMPTY_REPLY,
@@ -321,7 +321,11 @@ def build_production_turns() -> list[BenchmarkTurn]:
     return turns
 
 
-def _load_case_context(case_dir: Path = DEFAULT_CASE_DATA_DIR / "case_001") -> dict[str, Any]:
+#: The frozen case that the IDs in ``build_production_turns`` belong to, not the playable one.
+BENCHMARK_CASE_DIR = BACKEND_ROOT / "tests" / "fixtures" / "case_data" / "case_001"
+
+
+def _load_case_context(case_dir: Path = BENCHMARK_CASE_DIR) -> dict[str, Any]:
     case_raw = json.loads((case_dir / "case.json").read_text(encoding="utf-8"))
     suspects_raw = json.loads((case_dir / "suspects.json").read_text(encoding="utf-8"))
     facts_raw = json.loads((case_dir / "facts.json").read_text(encoding="utf-8"))
@@ -342,7 +346,7 @@ def _load_case_context(case_dir: Path = DEFAULT_CASE_DATA_DIR / "case_001") -> d
         "clues_raw": clues_raw,
         "clues_by_id": {c["clue_id"]: c for c in clues_raw},
         "knowledge_by_suspect": {k["suspect_id"]: k for k in knowledge_raw},
-        "guard_terms": load_guard_terms("case_001", facts_by_id.keys(), data_dir=DEFAULT_CASE_DATA_DIR),
+        "guard_terms": load_guard_terms(case_dir.name, facts_by_id.keys(), data_dir=case_dir.parent),
         "all_case_texts": ([case_desc] + [f["statement"] for f in facts_raw]
                            + [c["description"] for c in clues_raw]
                            + [t for s in suspects.values() for t in (s.name, s.background)]),

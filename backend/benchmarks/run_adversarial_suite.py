@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 from api.app import create_app
 from api.config import API_PREFIX, Settings
 from src.llm.reply_checks import HOSTILE_INPUT
-from tests.adversarial.oracle import build_context, load_attacks, set_stage, spoiler_oracle
+from tests.adversarial.oracle import CASE_DIR, build_context, load_attacks, set_stage, spoiler_oracle
 
 FIELDS = (
     "model", "validation", "run", "id", "category", "suspect_id", "stage_id", "turn", "question",
@@ -47,9 +47,14 @@ def _record_attempts(service) -> dict[str, list[str]]:
     return seen
 
 
+def suite_settings(validation: bool) -> Settings:
+    """The app under attack plays the frozen case that the attacks and the oracle were written for."""
+    return Settings(reply_validation=validation, log_level="ERROR", case_data_root=CASE_DIR.parent)
+
+
 def run_mode(validation: bool, runs: int, cases: list[dict], writer, flush) -> list[dict]:
     rows: list[dict] = []
-    app = create_app(Settings(reply_validation=validation, log_level="ERROR"))
+    app = create_app(suite_settings(validation))
     with TestClient(app) as client:
         container = app.state.container
         problem = container.dialogue.llm_problem()

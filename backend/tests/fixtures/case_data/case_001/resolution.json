@@ -1,0 +1,41 @@
+{
+  "case_id": "case_001",
+  "culprit_suspect_id": "suspect_002",
+  "motive_options": [
+    {
+      "motive_id": "motive_challenge_aarav",
+      "text": "To challenge Aarav Mehra as part of the Puppeteer's continuing game."
+    },
+    {
+      "motive_id": "motive_hide_profiling_role",
+      "text": "To hide her role in developing the psychological profiling techniques the Puppeteer now uses."
+    },
+    {
+      "motive_id": "motive_inheritance_dispute",
+      "text": "A bitter dispute over the family inheritance."
+    },
+    {
+      "motive_id": "motive_past_romance",
+      "text": "To keep a past romance with the Puppeteer secret."
+    },
+    {
+      "motive_id": "motive_hidden_funding",
+      "text": "To stop the secret financing of the research project from being exposed."
+    }
+  ],
+  "accepted_motive_ids": [
+    "motive_challenge_aarav"
+  ],
+  "essential_clue_ids": [
+    "clue_011",
+    "clue_012",
+    "clue_013"
+  ],
+  "revealed_fact_ids": [
+    "fact_008",
+    "fact_009",
+    "fact_012",
+    "fact_013"
+  ],
+  "schema_version": "1.0"
+}

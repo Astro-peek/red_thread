@@ -12,6 +12,7 @@ import pytest
 
 from shared.contracts.dialogue import DialogueRequest
 from shared.contracts.errors import ContractValidationError
+from src.case_engine import CaseEngine
 from src.llm import reply_checks
 from src.llm import service as llm_service
 from src.llm.prompt_synthesizer import PROMPT_RULE_TEXT
@@ -177,8 +178,8 @@ def test_guard_terms_naming_an_unknown_fact_raise(tmp_path):
         load_guard_terms("case_x", known_fact_ids={"fact_002"}, data_dir=tmp_path)
 
 
-def test_case_001_guard_terms_are_valid(case_001_engine):
-    terms = load_guard_terms("case_001", known_fact_ids=case_001_engine.case.fact_ids)
+def test_case_001_guard_terms_are_valid():
+    terms = load_guard_terms("case_001", known_fact_ids=CaseEngine.load("case_001").case.fact_ids)
     assert terms
     longest = max(len(t.split()) for values in terms.values() for t in values)
     assert longest <= reply_checks.MAX_GUARD_TERM_WORDS
@@ -238,7 +239,7 @@ def test_missing_fallback_file_is_rejected(tmp_path):
 
 def test_case_001_has_distinct_lines_for_every_suspect():
     lines = load_fallback_lines("case_001")
-    assert set(lines) == {"suspect_001", "suspect_002", "suspect_003"}
+    assert set(lines) == set(CaseEngine.load("case_001").case.suspect_ids)
     for entry in lines.values():
         assert set(entry) == set(FALLBACK_CATEGORIES)
         assert all(len(values) >= 3 for values in entry.values())
