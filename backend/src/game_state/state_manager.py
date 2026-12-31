@@ -7,6 +7,7 @@ from shared.contracts.suspect_state import SuspectState
 from shared.contracts.dialogue import DialogueMessage
 from shared.contracts.errors import (
     ContractValidationError,
+    PermissionDeniedError,
     ResourceNotFoundError,
     StateConflictError,
 )
@@ -278,6 +279,7 @@ class GameStateManager:
                 session, replace(state, discovered_clue_ids=state.discovered_clue_ids + (clue_id,))
             )
 
+
     def record_interview(
         self, game_id: str, suspect_id: str, expected_revision: int | None = None
     ) -> StateChange:
@@ -296,42 +298,172 @@ class GameStateManager:
                 session,
                 replace(state, interviewed_suspect_ids=state.interviewed_suspect_ids + (suspect_id,)),
             )
-    def update_suspect_state(self,game_id: str,suspect_state: SuspectState,expected_revision: int | None = None,
+
+
+    def add_suspect_clue(
+        self,
+        game_id: str,
+        suspect_id: str,
+        clue_id: str,
+        expected_revision: int,
     ) -> StateChange:
-        """Add or update one suspect's state within a game session."""
+        """Add an already-discovered clue to a suspect's state."""
+        self._require_expected_revision(expected_revision)
+
         with self._lock:
             session = self._load(game_id, expected_revision)
             state = session.state
             self._require_active(state)
+            self._authorization.validate_state(state)
 
-            self._engine.get_suspect(suspect_state.suspect_id)
+            self._engine.get_suspect(suspect_id)
+            self._engine.get_clue(clue_id)
+
+            if clue_id not in state.discovered_clue_ids:
+                raise PermissionDeniedError(
+                    "Clue has not been discovered.",
+                    details=(clue_id,),
+                    code="CLUE_NOT_DISCOVERED",
+                )
 
             existing = next(
-                (
-                    item for item in state.suspect_states
-                    if item.suspect_id == suspect_state.suspect_id
-                ),
+                (item for item in state.suspect_states
+                if item.suspect_id == suspect_id),
                 None,
             )
 
-            if existing == suspect_state:
-                return StateChange(state, False)
-
             if existing is None:
-                updated_states = state.suspect_states + (suspect_state,)
+                updated = SuspectState(
+                    suspect_id=suspect_id,
+                    discovered_clue_ids=(clue_id,),
+                )
             else:
-                updated_states = tuple(
-                    suspect_state if item.suspect_id == suspect_state.suspect_id else item
-                    for item in state.suspect_states
+                if clue_id in existing.discovered_clue_ids:
+                    return StateChange(state, False)
+
+                updated = replace(
+                    existing,
+                    discovered_clue_ids=existing.discovered_clue_ids + (clue_id,),
                 )
 
-            new_state = self._save(
-                session,
-                replace(state, suspect_states=updated_states),
+            return self._store_suspect_state(session, state, updated)
+
+
+    def reveal_suspect_fact(
+        self,
+        game_id: str,
+        suspect_id: str,
+        fact_id: str,
+        expected_revision: int,
+    ) -> StateChange:
+        """Record a fact disclosed by a suspect."""
+        self._require_expected_revision(expected_revision)
+
+        with self._lock:
+            session = self._load(game_id, expected_revision)
+            state = session.state
+            self._require_active(state)
+            self._authorization.validate_state(state)
+
+            self._engine.get_suspect(suspect_id)
+            self._engine.get_fact(fact_id)
+
+            existing = next(
+                (item for item in state.suspect_states
+                if item.suspect_id == suspect_id),
+                None,
             )
 
-            return StateChange(new_state, True)
+            if existing is None:
+                updated = SuspectState(
+                    suspect_id=suspect_id,
+                    revealed_fact_ids=(fact_id,),
+                )
+            else:
+                if fact_id in existing.revealed_fact_ids:
+                    return StateChange(state, False)
+
+                updated = replace(
+                    existing,
+                    revealed_fact_ids=existing.revealed_fact_ids + (fact_id,),
+                )
+
+            return self._store_suspect_state(session, state, updated)
+
+
+    def increment_interrogation_count(
+        self,
+        game_id: str,
+        suspect_id: str,
+        expected_revision: int,
+    ) -> StateChange:
+        """Record one completed interrogation interaction."""
+        self._require_expected_revision(expected_revision)
+
+        with self._lock:
+            session = self._load(game_id, expected_revision)
+            state = session.state
+            self._require_active(state)
+            self._authorization.validate_state(state)
+
+            self._authorization.require_suspect_available(state, suspect_id)
+
+            existing = next(
+                (item for item in state.suspect_states
+                if item.suspect_id == suspect_id),
+                None,
+            )
+
+            if existing is None:
+                updated = SuspectState(
+                    suspect_id=suspect_id,
+                    interrogation_count=1,
+                )
+            else:
+                updated = replace(
+                    existing,
+                    interrogation_count=existing.interrogation_count + 1,
+                )
+
+            return self._store_suspect_state(session, state, updated)
+
+
+    def _store_suspect_state(
+        self,
+        session: GameSession,
+        state: GameState,
+        suspect_state: SuspectState,
+    ) -> StateChange:
+        existing = next(
+            (item for item in state.suspect_states
+            if item.suspect_id == suspect_state.suspect_id),
+            None,
+        )
+
+        if existing == suspect_state:
+            return StateChange(state, False)
+
+        if existing is None:
+            updated_states = state.suspect_states + (suspect_state,)
+        else:
+            updated_states = tuple(
+                suspect_state if item.suspect_id == suspect_state.suspect_id else item
+                for item in state.suspect_states
+            )
+
+        new_state = self._save(
+            session,
+            replace(state, suspect_states=updated_states),
+        )
+
+        return StateChange(new_state, True)
     # ----------------------------------------------------------------- helpers
+    @staticmethod
+    def _require_expected_revision(expected_revision: int) -> None:
+        if isinstance(expected_revision, bool) or not isinstance(
+            expected_revision, int
+        ):
+            raise TypeError("'expected_revision' must be an int.")
 
     def _advance(self, session: GameSession, candidate: GameState) -> StateChange:
         """Let progression unlock any stages the change completes, then save."""
