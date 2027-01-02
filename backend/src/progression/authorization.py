@@ -150,6 +150,29 @@ class AuthorizationService:
             problems.append(
                 f"current suspect {state.current_suspect_id!r} is not in this case"
             )
+        for suspect_state in state.suspect_states:
+            suspect_id = suspect_state.suspect_id
+
+            if not case.has_suspect(suspect_id):
+                problems.append(
+                    f"suspect state {suspect_id!r} is not in this case"
+                )
+
+            for clue_id in suspect_state.discovered_clue_ids:
+                if not case.has_clue(clue_id):
+                    problems.append(
+                        f"suspect clue {clue_id!r} is not in this case"
+                    )
+                elif clue_id not in state.discovered_clue_ids:
+                    problems.append(
+                        f"suspect clue {clue_id!r} has not been discovered globally"
+                    )
+
+            for fact_id in suspect_state.revealed_fact_ids:
+                if not case.has_fact(fact_id):
+                    problems.append(
+                        f"suspect fact {fact_id!r} is not in this case"
+                    )
         if problems:
             raise ContractValidationError(
                 "Game state references records outside this case.",
