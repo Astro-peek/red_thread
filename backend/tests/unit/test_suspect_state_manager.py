@@ -78,6 +78,50 @@ def test_reveal_suspect_fact_rejects_unknown_fact(
         )
 
 
+def test_reveal_suspect_fact_rejects_unauthorized_fact():
+    case_data_root = Path(__file__).resolve().parents[2] / "case_data"
+    engine = CaseEngine.load("case_001", case_data_root)
+    progression = ProgressionManager.from_engine(engine, case_data_root)
+
+    manager = GameStateManager(
+        engine,
+        InMemoryGameStateRepository(),
+        progression,
+    )
+
+    state = manager.create_game_session(game_id="game-10")
+
+    with pytest.raises(PermissionDeniedError):
+        manager.reveal_suspect_fact(
+            "game-10",
+            "suspect_001",
+            "fact_051",
+            state.revision,
+        )
+
+
+def test_reveal_suspect_fact_rejects_unmet_suspect():
+    case_data_root = Path(__file__).resolve().parents[2] / "case_data"
+    engine = CaseEngine.load("case_001", case_data_root)
+    progression = ProgressionManager.from_engine(engine, case_data_root)
+
+    manager = GameStateManager(
+        engine,
+        InMemoryGameStateRepository(),
+        progression,
+    )
+
+    state = manager.create_game_session(game_id="game-11")
+
+    with pytest.raises(ResourceNotFoundError):
+        manager.reveal_suspect_fact(
+            "game-11",
+            "suspect_005",
+            "fact_006",
+            state.revision,
+        )
+
+
 def test_suspect_progress_is_preserved(
     case_001_engine, case_001_progression
 ):

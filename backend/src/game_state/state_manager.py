@@ -368,6 +368,21 @@ class GameStateManager:
             self._engine.get_suspect(suspect_id)
             self._engine.get_fact(fact_id)
 
+            self._authorization.require_suspect_available(state, suspect_id)
+
+            authorized_fact_ids = (
+                self._authorization.authorize_facts(
+                    state, suspect_id
+                ).authorized_fact_ids
+            )
+
+            if fact_id not in authorized_fact_ids:
+                raise PermissionDeniedError(
+                    "This fact is not currently authorized for this suspect.",
+                    details=(fact_id, suspect_id),
+                    code="FACT_NOT_AUTHORIZED",
+                )
+
             existing = next(
                 (item for item in state.suspect_states
                 if item.suspect_id == suspect_id),
